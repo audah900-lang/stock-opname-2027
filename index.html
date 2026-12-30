@@ -5,73 +5,140 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>Stock Opname Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      justify-content: space-between; margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button {
+      background: var(--primary); color: #fff; border: 0; border-radius: 8px;
+      padding: 9px 14px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    #sync-status { color: var(--muted); font-size: 0.875rem; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.85rem; }
+    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+    .kat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .kat-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    input, select {
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+      background: #fff; color: var(--text); font-size: 0.9rem;
+    }
+    input { min-width: 240px; flex: 1; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 600; position: sticky; top: 0; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-habis { background: var(--danger-bg); color: var(--danger-text); }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>Dashboard Stock Opname</h1>
-    <button id="btn-reload" type="button">Muat Ulang</button>
-    <small id="sync-status">Memuat...</small>
-  </header>
+  <div class="wrap">
+    <header>
+      <h1>Dashboard Stock Opname</h1>
+      <div class="meta">
+        <span id="sync-status">Memuat...</span>
+        <button id="btn-reload" type="button">Muat Ulang</button>
+      </div>
+    </header>
 
-  <section>
-    <div>Total Barang: <strong id="kpi-total-barang">-</strong></div>
-    <div>Total Stok: <strong id="kpi-total-stok">-</strong></div>
-    <div>Perlu Restock: <strong id="kpi-restock">-</strong></div>
-  </section>
+    <section class="kpis">
+      <div class="card"><div class="kpi-label">Total Barang</div><div class="kpi-val" id="kpi-total-barang">-</div></div>
+      <div class="card"><div class="kpi-label">Total Stok</div><div class="kpi-val" id="kpi-total-stok">-</div></div>
+      <div class="card"><div class="kpi-label">Perlu Restock</div><div class="kpi-val" id="kpi-restock">-</div></div>
+    </section>
 
-  <section>
-    <h2>Stok per Kategori</h2>
-    <div id="stok-per-kategori"></div>
-  </section>
+    <section class="card" style="margin-bottom: 20px;">
+      <strong>Stok per Kategori</strong>
+      <div class="kat-grid" id="stok-per-kategori"></div>
+    </section>
 
-  <section>
-    <h2>Master Barang</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>No</th>
-          <th>Kode</th>
-          <th>Nama Barang</th>
-          <th>Kategori</th>
-          <th>Sisa Stok</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="tabel-master"></tbody>
-    </table>
-  </section>
+    <section class="card" style="padding: 0; border: 0; background: transparent;">
+      <div class="toolbar">
+        <input id="search-input" type="search" placeholder="Cari kode atau nama barang..." />
+        <select id="filter-kategori"><option value="">Semua Kategori</option></select>
+        <select id="filter-status">
+          <option value="">Semua Status</option>
+          <option value="Stok Aman">Stok Aman</option>
+          <option value="Habis">Habis</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Kode</th>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th>Sisa Stok</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-master"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxEXajJlaKBxH7orfLR1BwlryupGDnDIhcaT0s2qjvcxqT9la_V0pKXIgnC6BK8-FQlA/exec';
     const FALLBACK_JSON_URL = './data/stock-opname.json';
+    let currentItems = [];
 
     function loadJsonp(url, timeoutMs = 15000) {
       return new Promise((resolve, reject) => {
         const cbName = '__stockOpnameCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
         const sep = url.includes('?') ? '&' : '?';
         const script = document.createElement('script');
-
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('Timeout memuat Apps Script'));
-        }, timeoutMs);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          script.remove();
-        }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('Gagal memuat JSONP dari Apps Script'));
-        };
-
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout memuat Apps Script')); }, timeoutMs);
+        function cleanup() { clearTimeout(timer); delete window[cbName]; script.remove(); }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('Gagal memuat JSONP')); };
         script.src = `${url}${sep}action=all&callback=${cbName}&_t=${Date.now()}`;
         document.body.appendChild(script);
       });
@@ -90,34 +157,56 @@
         sisaStok: Number(item.sisaStok ?? 0),
         stokMinimal: Number(item.stokMinimal ?? 0)
       }));
-
-      const totalStok = masterBarang.reduce((sum, item) => sum + item.sisaStok, 0);
+      const totalStok = masterBarang.reduce((s, i) => s + i.sisaStok, 0);
       const stokPerKategori = {};
-      for (const item of masterBarang) {
-        const kat = item.kategori || 'Lainnya';
-        stokPerKategori[kat] = (stokPerKategori[kat] || 0) + item.sisaStok;
+      for (const i of masterBarang) {
+        const k = i.kategori || 'Lainnya';
+        stokPerKategori[k] = (stokPerKategori[k] || 0) + i.sisaStok;
       }
-
-      const perluRestockList = masterBarang.filter(item =>
-        item.sisaStok <= 0 ||
-        item.statusKetersediaan === 'Habis' ||
-        (item.stokMinimal > 0 && item.sisaStok <= item.stokMinimal)
+      const perluRestockList = masterBarang.filter(i =>
+        i.sisaStok <= 0 || i.statusKetersediaan === 'Habis' || (i.stokMinimal > 0 && i.sisaStok <= i.stokMinimal)
       );
-
       return {
         syncedAt: raw.syncedAt || new Date().toISOString(),
         source: raw.source || 'Apps Script',
-        kpi: {
-          totalBarang: masterBarang.length,
-          totalStok,
-          perluRestock: perluRestockList.length,
-          stokPerKategori
-        },
+        kpi: { totalBarang: masterBarang.length, totalStok, perluRestock: perluRestockList.length, stokPerKategori },
         masterBarang
       };
     }
 
+    function renderTable() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const kat = document.getElementById('filter-kategori').value;
+      const st = document.getElementById('filter-status').value;
+
+      const filtered = currentItems.filter(item => {
+        const matchQ = !q ||
+          String(item.kodeBarang || '').toLowerCase().includes(q) ||
+          String(item.namaBarang || '').toLowerCase().includes(q);
+        const matchKat = !kat || item.kategori === kat;
+        const status = item.statusKetersediaan || (item.sisaStok <= 0 ? 'Habis' : 'Stok Aman');
+        const matchSt = !st || status === st;
+        return matchQ && matchKat && matchSt;
+      });
+
+      document.getElementById('tabel-master').innerHTML = filtered.map(item => {
+        const status = item.statusKetersediaan || (item.sisaStok <= 0 ? 'Habis' : 'Stok Aman');
+        const badgeClass = status === 'Habis' ? 'badge-habis' : 'badge-ok';
+        return `
+          <tr>
+            <td>${item.no}</td>
+            <td>${item.kodeBarang}</td>
+            <td>${item.namaBarang}</td>
+            <td>${item.kategori}</td>
+            <td>${item.sisaStok}</td>
+            <td><span class="badge ${badgeClass}">${status}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderDashboard(state) {
+      currentItems = state.masterBarang;
       document.getElementById('kpi-total-barang').textContent = state.kpi.totalBarang;
       document.getElementById('kpi-total-stok').textContent = state.kpi.totalStok.toLocaleString('id-ID');
       document.getElementById('kpi-restock').textContent = state.kpi.perluRestock;
@@ -125,21 +214,17 @@
         `Sync (${state.source}): ${new Date(state.syncedAt).toLocaleString('id-ID')}`;
 
       document.getElementById('stok-per-kategori').innerHTML = Object.entries(state.kpi.stokPerKategori)
-        .map(([kat, qty]) => `<div><span>${kat}</span> — <strong>${qty.toLocaleString('id-ID')} unit</strong></div>`)
+        .map(([k, qty]) => `<div class="kat-item"><span>${k}</span><strong>${qty.toLocaleString('id-ID')} unit</strong></div>`)
         .join('');
 
-      document.getElementById('tabel-master').innerHTML = state.masterBarang
-        .map(item => `
-          <tr>
-            <td>${item.no}</td>
-            <td>${item.kodeBarang}</td>
-            <td>${item.namaBarang}</td>
-            <td>${item.kategori}</td>
-            <td>${item.sisaStok}</td>
-            <td>${item.statusKetersediaan || '-'}</td>
-          </tr>
-        `)
-        .join('');
+      const katSelect = document.getElementById('filter-kategori');
+      const prevKat = katSelect.value;
+      const categories = [...new Set(currentItems.map(i => i.kategori).filter(Boolean))];
+      katSelect.innerHTML = '<option value="">Semua Kategori</option>' +
+        categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      katSelect.value = prevKat;
+
+      renderTable();
     }
 
     async function initDashboard() {
@@ -150,19 +235,18 @@
         if (!raw || raw.ok === false) throw new Error(raw?.error || 'Respons tidak valid');
         renderDashboard(normalizePayload(raw));
       } catch (err) {
-        console.warn('Apps Script gagal, pakai fallback JSON:', err);
-        try {
-          const fallback = await loadFallbackJson();
-          renderDashboard(normalizePayload(fallback));
-          statusEl.textContent += ' (Fallback)';
-        } catch (fbErr) {
-          statusEl.textContent = `Gagal memuat: ${fbErr.message}`;
-        }
+        console.warn('Fallback JSON:', err);
+        const fallback = await loadFallbackJson();
+        renderDashboard(normalizePayload(fallback));
+        document.getElementById('sync-status').textContent += ' (Fallback)';
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('btn-reload')?.addEventListener('click', initDashboard);
+      document.getElementById('btn-reload').addEventListener('click', initDashboard);
+      document.getElementById('search-input').addEventListener('input', renderTable);
+      document.getElementById('filter-kategori').addEventListener('change', renderTable);
+      document.getElementById('filter-status').addEventListener('change', renderTable);
       initDashboard();
     });
   </script>
