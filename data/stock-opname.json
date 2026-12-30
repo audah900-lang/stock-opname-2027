@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "syncedAt": "2026-12-30T13:51:00+07:00",
+  "source": "Laporan Stock Opname Gudang Kelurahan (Daily & Monthly) 2027",
+  "kpi": {
+    "totalBarang": 86,
+    "totalStok": 1892,
+    "perluRestock": 0,
+    "stokPerKategori": {
+      "Alat & Bahan Kebersihan": 936,
+      "Peralatan Listrik": 754,
+      "Alat & Bahan Bangunan/Cat": 121,
+      "Peralatan Lainnya": 60,
+      "Suku Cadang & Oli": 21
+    }
+  },
+  "masterBarang": [
+    {
+      "no": 1,
+      "kodeBarang": "BGN-001",
+      "namaBarang": "Kuas Kecil 1,5 Inch",
+      "spesifikasi": "Kecil 1,5 Inch",
+      "kategori": "Alat & Bahan Bangunan/Cat",
+      "satuan": "Pcs",
+      "hargaSatuan": 0,
+      "lokasi": "-GDG-RPT",
+      "stokMinimal": 0,
+      "sisaStok": 8,
+      "statusKetersediaan": "Stok Aman"
+    }
+  ],
+  "mutasiHarian": [
+    {
+      "no": 2,
+      "tanggalOpname": "2026-12-27T12:00:00.000Z",
+      "kodeBarang": "BGN-001",
+      "namaBarang": "Kuas Kecil 1,5 Inch",
+      "kategori": "Alat & Bahan Bangunan/Cat",
+      "satuan": "Pcs",
+      "hargaSatuan": 0,
+      "saldoAwal": 8,
+      "masuk": 0,
+      "keluar": 0,
+      "saldoAkhirSistem": 8,
+      "stokFisik": 8,
+      "selisihQty": 0,
+      "nilaiSelisih": 0,
+      "kondisi": "Baik",
+      "statusPemeriksaan": "Sesuai",
+      "petugas": "Reza",
+      "keterangan": "",
+      "linkFoto": ""
+    }
+  ],
+  "rekapBulanan": [
+    {
+      "kodeBarang": "BGN-001",
+      "namaBarang": "Kuas Kecil 1,5 Inch",
+      "kategori": "Alat & Bahan Bangunan/Cat",
+      "satuan": "Pcs",
+      "totalMasuk": 0,
+      "totalKeluar": 0,
+      "stokSistemTerakhir": 8,
+      "stokFisikTerakhir": 8,
+      "totalSelisihQty": 0,
+      "totalNilaiSelisih": 0,
+      "statusAkhir": "Sesuai",
+      "catatan": "Stok aman & sesuai",
+      "sisaStokTerkini": 8,
+      "statusKetersediaan": "Tersedia"
+    }
+  ]
+}
