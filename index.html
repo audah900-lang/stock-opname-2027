@@ -1,20 +1,32 @@
-const APPS_SCRIPT_URL = 'GANTI_DENGAN_URL_EXEC_ANDA';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/GANTI_DEPLOYMENT_ID/exec';
 const FALLBACK_JSON_URL = './data/stock-opname.json';
 
+async function fetchJsonNoCache(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error('Respons bukan JSON valid (cek izin akses Web App / redirect).');
+  }
+}
+
 async function loadStockOpnameData(forceRefresh = false) {
-  const cacheBust = `&_t=${Date.now()}`;
-  const endpoint = `${APPS_SCRIPT_URL}${APPS_SCRIPT_URL.includes('?') ? '&' : '?'}action=all${cacheBust}`;
+  const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+  const cacheBust = forceRefresh ? `&_t=${Date.now()}` : `&_init=${Math.floor(Date.now() / 60000)}`;
+  const endpoint = `${APPS_SCRIPT_URL}${sep}action=all${cacheBust}`;
 
   try {
-    const res = await fetch(endpoint, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    if (!data || data.ok === false) throw new Error(data?.error || 'Respons Apps Script tidak valid');
+    const data = await fetchJsonNoCache(endpoint);
+    if (!data || data.ok === false) {
+      throw new Error(data?.error || 'Respons Apps Script tidak valid');
+    }
     return normalizePayload(data);
   } catch (err) {
     console.warn('Gagal ambil dari Apps Script, pakai fallback JSON:', err);
-    const res = await fetch(`${FALLBACK_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
-    const data = await res.json();
+    const fallbackUrl = `${FALLBACK_JSON_URL}?t=${Date.now()}`;
+    const data = await fetchJsonNoCache(fallbackUrl);
     return normalizePayload(data);
   }
 }
@@ -22,21 +34,24 @@ async function loadStockOpnameData(forceRefresh = false) {
 function normalizePayload(raw) {
   const masterBarang = (raw.masterBarang || []).map((item, idx) => ({
     ...item,
-    no: idx + 1, // Normalisasi nomor urut yang sempat duplikat di sheet
-    sisaStok: Number(item.sisaStok || 0),
-    stokMinimal: Number(item.stokMinimal || 0)
+    no: idx + 1,
+    sisaStok: Number(item.sisaStok ?? 0),
+    stokMinimal: Number(item.stokMinimal ?? 0)
   }));
 
   const totalStok = masterBarang.reduce((sum, item) => sum + item.sisaStok, 0);
   const stokPerKategori = {};
+
   for (const item of masterBarang) {
     const kat = item.kategori || 'Lainnya';
     stokPerKategori[kat] = (stokPerKategori[kat] || 0) + item.sisaStok;
   }
 
-  const perluRestockList = masterBarang.filter(
-    item => item.sisaStok <= item.stokMinimal || item.statusKetersediaan === 'Habis'
-  );
+  const perluRestockList = masterBarang.filter(item => {
+    const isHabis = item.sisaStok <= 0 || item.statusKetersediaan === 'Habis';
+    const isMenipis = item.stokMinimal > 0 && item.sisaStok <= item.stokMinimal;
+    return isHabis || isMenipis;
+  });
 
   return {
     syncedAt: raw.syncedAt || new Date().toISOString(),
@@ -57,17 +72,21 @@ function normalizePayload(raw) {
 async function submitMutasiKeSpreadsheet(payload) {
   const res = await fetch(APPS_SCRIPT_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Hindari preflight CORS Apps Script
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({
       action: 'appendMutasi',
       ...payload
     })
   });
-  return res.json();
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { ok: res.ok, raw: text };
+  }
 }
 
 function renderDashboard(state) {
-  // Sesuaikan ID/selector elemen di index.html Anda
   const setText = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
@@ -80,16 +99,21 @@ function renderDashboard(state) {
   const kategoriContainer = document.getElementById('stok-per-kategori');
   if (kategoriContainer) {
     kategoriContainer.innerHTML = Object.entries(state.kpi.stokPerKategori)
-      .map(([kategori, qty]) => `<div><span>${kategori}</span><strong>${qty} unit</strong></div>`)
+      .map(([kategori, qty]) => `<div><span>${kategori}</span><strong>${qty.toLocaleString('id-ID')} unit</strong></div>`)
       .join('');
   }
 }
 
-// Hubungkan ke tombol "Muat Ulang" dan saat halaman dibuka
 async function initDashboard(forceRefresh = false) {
-  const state = await loadStockOpnameData(forceRefresh);
-  renderDashboard(state);
+  try {
+    const state = await loadStockOpnameData(forceRefresh);
+    renderDashboard(state);
+  } catch (err) {
+    console.error('Gagal memuat dashboard:', err);
+  }
 }
 
-document.getElementById('btn-reload')?.addEventListener('click', () => initDashboard(true));
-document.addEventListener('DOMContentLoaded', () => initDashboard(false));
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('btn-reload')?.addEventListener('click', () => initDashboard(true));
+  initDashboard(false);
+});
