@@ -1,119 +1,144 @@
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/GANTI_DEPLOYMENT_ID/exec';
-const FALLBACK_JSON_URL = './data/stock-opname.json';
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Opname Dashboard</title>
+</head>
+<body>
+  <header>
+    <h1>Dashboard Stock Opname</h1>
+    <button id="btn-reload" type="button">Muat Ulang</button>
+    <small id="sync-status">Memuat...</small>
+  </header>
 
-async function fetchJsonNoCache(url) {
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const text = await res.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error('Respons bukan JSON valid (cek izin akses Web App / redirect).');
-  }
-}
+  <section>
+    <div>Total Barang: <strong id="kpi-total-barang">-</strong></div>
+    <div>Total Stok: <strong id="kpi-total-stok">-</strong></div>
+    <div>Perlu Restock: <strong id="kpi-restock">-</strong></div>
+  </section>
 
-async function loadStockOpnameData(forceRefresh = false) {
-  const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
-  const cacheBust = forceRefresh ? `&_t=${Date.now()}` : `&_init=${Math.floor(Date.now() / 60000)}`;
-  const endpoint = `${APPS_SCRIPT_URL}${sep}action=all${cacheBust}`;
+  <section>
+    <h2>Stok per Kategori</h2>
+    <div id="stok-per-kategori"></div>
+  </section>
 
-  try {
-    const data = await fetchJsonNoCache(endpoint);
-    if (!data || data.ok === false) {
-      throw new Error(data?.error || 'Respons Apps Script tidak valid');
+  <section>
+    <h2>Master Barang</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Kode</th>
+          <th>Nama Barang</th>
+          <th>Kategori</th>
+          <th>Sisa Stok</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tabel-master"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const APPS_SCRIPT_URL = 'GANTI_DENGAN_URL_EXEC_ANDA';
+    const FALLBACK_JSON_URL = './data/stock-opname.json';
+
+    async function fetchJsonNoCache(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error('Respons bukan JSON valid');
+      }
     }
-    return normalizePayload(data);
-  } catch (err) {
-    console.warn('Gagal ambil dari Apps Script, pakai fallback JSON:', err);
-    const fallbackUrl = `${FALLBACK_JSON_URL}?t=${Date.now()}`;
-    const data = await fetchJsonNoCache(fallbackUrl);
-    return normalizePayload(data);
-  }
-}
 
-function normalizePayload(raw) {
-  const masterBarang = (raw.masterBarang || []).map((item, idx) => ({
-    ...item,
-    no: idx + 1,
-    sisaStok: Number(item.sisaStok ?? 0),
-    stokMinimal: Number(item.stokMinimal ?? 0)
-  }));
+    async function loadStockOpnameData(forceRefresh = false) {
+      const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+      const cacheBust = forceRefresh ? `&_t=${Date.now()}` : `&_init=${Math.floor(Date.now() / 60000)}`;
+      const endpoint = `${APPS_SCRIPT_URL}${sep}action=all${cacheBust}`;
 
-  const totalStok = masterBarang.reduce((sum, item) => sum + item.sisaStok, 0);
-  const stokPerKategori = {};
+      try {
+        const data = await fetchJsonNoCache(endpoint);
+        if (!data || data.ok === false) throw new Error(data?.error || 'Respons tidak valid');
+        return normalizePayload(data);
+      } catch (err) {
+        console.warn('Fallback ke JSON lokal:', err);
+        const data = await fetchJsonNoCache(`${FALLBACK_JSON_URL}?t=${Date.now()}`);
+        return normalizePayload(data);
+      }
+    }
 
-  for (const item of masterBarang) {
-    const kat = item.kategori || 'Lainnya';
-    stokPerKategori[kat] = (stokPerKategori[kat] || 0) + item.sisaStok;
-  }
+    function normalizePayload(raw) {
+      const masterBarang = (raw.masterBarang || []).map((item, idx) => ({
+        ...item,
+        no: idx + 1,
+        sisaStok: Number(item.sisaStok ?? 0),
+        stokMinimal: Number(item.stokMinimal ?? 0)
+      }));
 
-  const perluRestockList = masterBarang.filter(item => {
-    const isHabis = item.sisaStok <= 0 || item.statusKetersediaan === 'Habis';
-    const isMenipis = item.stokMinimal > 0 && item.sisaStok <= item.stokMinimal;
-    return isHabis || isMenipis;
-  });
+      const totalStok = masterBarang.reduce((sum, item) => sum + item.sisaStok, 0);
+      const stokPerKategori = {};
+      for (const item of masterBarang) {
+        const kat = item.kategori || 'Lainnya';
+        stokPerKategori[kat] = (stokPerKategori[kat] || 0) + item.sisaStok;
+      }
 
-  return {
-    syncedAt: raw.syncedAt || new Date().toISOString(),
-    source: raw.source || 'Spreadsheet',
-    kpi: {
-      totalBarang: masterBarang.length,
-      totalStok,
-      perluRestock: perluRestockList.length,
-      stokPerKategori
-    },
-    perluRestockList,
-    masterBarang,
-    mutasiHarian: raw.mutasiHarian || [],
-    rekapBulanan: raw.rekapBulanan || []
-  };
-}
+      const perluRestockList = masterBarang.filter(item =>
+        item.sisaStok <= 0 || item.statusKetersediaan === 'Habis' || (item.stokMinimal > 0 && item.sisaStok <= item.stokMinimal)
+      );
 
-async function submitMutasiKeSpreadsheet(payload) {
-  const res = await fetch(APPS_SCRIPT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      action: 'appendMutasi',
-      ...payload
-    })
-  });
-  const text = await res.text();
-  try {
-    return JSON.parse(text);
-  } catch {
-    return { ok: res.ok, raw: text };
-  }
-}
+      return {
+        syncedAt: raw.syncedAt || new Date().toISOString(),
+        kpi: {
+          totalBarang: masterBarang.length,
+          totalStok,
+          perluRestock: perluRestockList.length,
+          stokPerKategori
+        },
+        masterBarang
+      };
+    }
 
-function renderDashboard(state) {
-  const setText = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-  };
+    function renderDashboard(state) {
+      document.getElementById('kpi-total-barang').textContent = state.kpi.totalBarang;
+      document.getElementById('kpi-total-stok').textContent = state.kpi.totalStok.toLocaleString('id-ID');
+      document.getElementById('kpi-restock').textContent = state.kpi.perluRestock;
+      document.getElementById('sync-status').textContent = `Sync: ${new Date(state.syncedAt).toLocaleString('id-ID')}`;
 
-  setText('kpi-total-barang', state.kpi.totalBarang);
-  setText('kpi-total-stok', state.kpi.totalStok.toLocaleString('id-ID'));
-  setText('kpi-restock', state.kpi.perluRestock);
+      document.getElementById('stok-per-kategori').innerHTML = Object.entries(state.kpi.stokPerKategori)
+        .map(([kat, qty]) => `<div><span>${kat}</span> — <strong>${qty.toLocaleString('id-ID')} unit</strong></div>`)
+        .join('');
 
-  const kategoriContainer = document.getElementById('stok-per-kategori');
-  if (kategoriContainer) {
-    kategoriContainer.innerHTML = Object.entries(state.kpi.stokPerKategori)
-      .map(([kategori, qty]) => `<div><span>${kategori}</span><strong>${qty.toLocaleString('id-ID')} unit</strong></div>`)
-      .join('');
-  }
-}
+      document.getElementById('tabel-master').innerHTML = state.masterBarang
+        .map(item => `
+          <tr>
+            <td>${item.no}</td>
+            <td>${item.kodeBarang}</td>
+            <td>${item.namaBarang}</td>
+            <td>${item.kategori}</td>
+            <td>${item.sisaStok}</td>
+            <td>${item.statusKetersediaan || '-'}</td>
+          </tr>
+        `)
+        .join('');
+    }
 
-async function initDashboard(forceRefresh = false) {
-  try {
-    const state = await loadStockOpnameData(forceRefresh);
-    renderDashboard(state);
-  } catch (err) {
-    console.error('Gagal memuat dashboard:', err);
-  }
-}
+    async function initDashboard(forceRefresh = false) {
+      try {
+        const state = await loadStockOpnameData(forceRefresh);
+        renderDashboard(state);
+      } catch (err) {
+        document.getElementById('sync-status').textContent = `Gagal memuat: ${err.message}`;
+      }
+    }
 
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('btn-reload')?.addEventListener('click', () => initDashboard(true));
-  initDashboard(false);
-});
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-reload')?.addEventListener('click', () => initDashboard(true));
+      initDashboard(false);
+    });
+  </script>
+</body>
+</html>
