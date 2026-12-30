@@ -51,7 +51,7 @@
     body.dark { background: #0b151b; }
 
     .app {
-      max-width: 1320px;
+      max-width: 1340px;
       margin: 0 auto;
       background: var(--shell);
       border-radius: 18px;
@@ -63,7 +63,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Sidebar */
     aside {
       background: var(--sidebar);
       color: #dce9ef;
@@ -101,7 +100,6 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      display: flex; align-items: center; gap: 10px;
     }
     .nav button:hover { background: var(--sidebar-hover); }
     .nav button.active {
@@ -115,7 +113,6 @@
       border: 0; border-radius: 10px; padding: 10px; font-weight: 600; cursor: pointer;
     }
 
-    /* Main */
     main { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
     .topbar {
       display: flex; flex-wrap: wrap; gap: 12px;
@@ -135,9 +132,10 @@
     }
     .btn {
       background: var(--sidebar); color: #fff; border: 0; border-radius: 10px;
-      padding: 8px 13px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+      padding: 9px 14px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
     }
     .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .card {
       background: var(--card);
@@ -147,11 +145,10 @@
     }
     .card-title {
       font-weight: 700; font-size: 0.98rem; margin: 0 0 12px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
     .muted { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
 
-    /* Overview KPIs */
     .overview {
       background: var(--accent-soft);
       border: 1px solid var(--border);
@@ -181,7 +178,6 @@
     .kpi-num { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
     .kpi-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-    /* Charts Grid */
     .mid-grid {
       display: grid;
       grid-template-columns: 1fr 1.25fr 1.2fr;
@@ -196,12 +192,34 @@
     .bar-track { height: 10px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--sidebar); border-radius: 999px; }
 
-    /* Table & Tabs */
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    select {
-      border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px;
-      background: var(--card); color: var(--text); font-size: 0.85rem;
+    select, input[type="date"], input[type="number"], input[type="text"] {
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px;
+      background: var(--card); color: var(--text); font-size: 0.86rem; width: 100%;
     }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600;
+    }
+    .preview-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: flex; flex-wrap: wrap; gap: 18px;
+      font-size: 0.86rem;
+    }
+    .form-actions {
+      margin-top: 12px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .msg-ok { color: var(--ok-text); font-weight: 600; font-size: 0.86rem; }
+    .msg-err { color: var(--danger-text); font-weight: 600; font-size: 0.86rem; }
+
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -213,9 +231,7 @@
     .view { display: none; }
     .view.active { display: flex; flex-direction: column; gap: 14px; }
 
-    @media (max-width: 1024px) {
-      .mid-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1024px) { .mid-grid { grid-template-columns: 1fr; } }
     @media (max-width: 780px) {
       .app { grid-template-columns: 1fr; }
       aside { padding: 14px; }
@@ -260,30 +276,15 @@
         </div>
       </div>
 
-      <!-- VIEW 1: DASHBOARD -->
+      <!-- DASHBOARD -->
       <section class="view active" id="view-dashboard">
         <div class="overview">
-          <div class="card-title">
-            <span>Overview</span>
-            <span class="muted" id="kpi-source-note">Live Spreadsheet</span>
-          </div>
+          <div class="card-title"><span>Overview</span><span class="muted">Live Spreadsheet</span></div>
           <div class="kpi-grid">
-            <div class="kpi-box">
-              <div class="kpi-icon">📦</div>
-              <div><div class="kpi-num" id="kpi-total-barang">-</div><div class="kpi-lbl">Total Barang</div></div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-icon">📊</div>
-              <div><div class="kpi-num" id="kpi-total-stok">-</div><div class="kpi-lbl">Total Stok</div></div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-icon">🧾</div>
-              <div><div class="kpi-num" id="kpi-total-mutasi">-</div><div class="kpi-lbl">Catatan Mutasi</div></div>
-            </div>
-            <div class="kpi-box warn">
-              <div class="kpi-icon">⚠️</div>
-              <div><div class="kpi-num" id="kpi-restock">-</div><div class="kpi-lbl">Perlu Restock / Habis</div></div>
-            </div>
+            <div class="kpi-box"><div class="kpi-icon">📦</div><div><div class="kpi-num" id="kpi-total-barang">-</div><div class="kpi-lbl">Total Barang</div></div></div>
+            <div class="kpi-box"><div class="kpi-icon">📊</div><div><div class="kpi-num" id="kpi-total-stok">-</div><div class="kpi-lbl">Total Stok</div></div></div>
+            <div class="kpi-box"><div class="kpi-icon">🧾</div><div><div class="kpi-num" id="kpi-total-mutasi">-</div><div class="kpi-lbl">Catatan Mutasi</div></div></div>
+            <div class="kpi-box warn"><div class="kpi-icon">⚠️</div><div><div class="kpi-num" id="kpi-restock">-</div><div class="kpi-lbl">Perlu Restock / Habis</div></div></div>
           </div>
         </div>
 
@@ -303,24 +304,16 @@
               </div>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-title"><span>Stok per Kategori</span><span class="muted">Unit</span></div>
-            <div class="bar-list" id="stok-per-kategori"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>Top Stok Terbanyak</span><span class="muted">Master</span></div>
-            <div class="bar-list" id="top-stok"></div>
-          </div>
+          <div class="card"><div class="card-title"><span>Stok per Kategori</span><span class="muted">Unit</span></div><div class="bar-list" id="stok-per-kategori"></div></div>
+          <div class="card"><div class="card-title"><span>Top Stok Terbanyak</span><span class="muted">Master</span></div><div class="bar-list" id="top-stok"></div></div>
         </div>
 
         <div class="card">
           <div class="card-title">
             <span>Ringkasan Master Barang</span>
             <div class="filters" style="margin:0;">
-              <select id="filter-kategori"><option value="">Semua Kategori</option></select>
-              <select id="filter-status">
+              <select id="filter-kategori" style="width:auto;"><option value="">Semua Kategori</option></select>
+              <select id="filter-status" style="width:auto;">
                 <option value="">Semua Status</option>
                 <option value="Stok Aman">Stok Aman</option>
                 <option value="Habis">Habis</option>
@@ -329,62 +322,132 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th>
-                </tr>
-              </thead>
+              <thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th></tr></thead>
               <tbody id="tabel-master"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 2: INVENTORY -->
+      <!-- INVENTORY -->
       <section class="view" id="view-inventory">
         <div class="card">
           <div class="card-title"><span>Daftar Lengkap Inventory</span><span class="muted" id="inv-count">0 item</span></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>No</th><th>Kode</th><th>Nama Barang</th><th>Spesifikasi</th><th>Kategori</th><th>Satuan</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th>
-                </tr>
-              </thead>
+              <thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Spesifikasi</th><th>Kategori</th><th>Satuan</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th></tr></thead>
               <tbody id="tabel-inventory"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 3: MUTASI HARIAN -->
+      <!-- MUTASI HARIAN + FORM POST -->
       <section class="view" id="view-mutasi">
         <div class="card">
-          <div class="card-title"><span>Stock Opname Harian</span><span class="muted" id="mutasi-count">0 baris</span></div>
+          <div class="card-title"><span>Input Mutasi Harian</span><span class="muted">Kirim ke Sheet Stock Opname Harian</span></div>
+          <form id="form-mutasi">
+            <div class="form-grid">
+              <div class="field">
+                <label for="m-tanggal">Tanggal Opname</label>
+                <input id="m-tanggal" type="date" required />
+              </div>
+              <div class="field">
+                <label for="m-kode">Pilih Barang (Master)</label>
+                <select id="m-kode" required><option value="">-- Pilih Barang --</option></select>
+              </div>
+              <div class="field">
+                <label for="m-nama">Nama Barang</label>
+                <input id="m-nama" type="text" required />
+              </div>
+              <div class="field">
+                <label for="m-kategori">Kategori</label>
+                <input id="m-kategori" type="text" />
+              </div>
+              <div class="field">
+                <label for="m-satuan">Satuan</label>
+                <input id="m-satuan" type="text" />
+              </div>
+              <div class="field">
+                <label for="m-harga">Harga Satuan</label>
+                <input id="m-harga" type="number" min="0" step="any" value="0" />
+              </div>
+              <div class="field">
+                <label for="m-saldo-awal">Saldo Awal</label>
+                <input id="m-saldo-awal" type="number" step="any" value="0" required />
+              </div>
+              <div class="field">
+                <label for="m-masuk">Masuk</label>
+                <input id="m-masuk" type="number" min="0" step="any" value="0" required />
+              </div>
+              <div class="field">
+                <label for="m-keluar">Keluar</label>
+                <input id="m-keluar" type="number" min="0" step="any" value="0" required />
+              </div>
+              <div class="field">
+                <label for="m-fisik">Stok Fisik</label>
+                <input id="m-fisik" type="number" min="0" step="any" value="0" required />
+              </div>
+              <div class="field">
+                <label for="m-kondisi">Kondisi</label>
+                <select id="m-kondisi">
+                  <option value="Baik">Baik</option>
+                  <option value="Rusak Ringan">Rusak Ringan</option>
+                  <option value="Rusak Berat">Rusak Berat</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="m-status">Status Pemeriksaan</label>
+                <select id="m-status">
+                  <option value="Sesuai">Sesuai</option>
+                  <option value="Selisih">Selisih</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="m-petugas">Petugas</label>
+                <input id="m-petugas" type="text" placeholder="Nama petugas" required />
+              </div>
+              <div class="field">
+                <label for="m-ket">Keterangan</label>
+                <input id="m-ket" type="text" placeholder="Catatan opname" />
+              </div>
+              <div class="field">
+                <label for="m-foto">Link Foto (Opsional)</label>
+                <input id="m-foto" type="text" placeholder="https://..." />
+              </div>
+            </div>
+
+            <div class="preview-bar">
+              <div>Saldo Akhir Sistem: <strong id="p-saldo-akhir">0</strong></div>
+              <div>Selisih Qty: <strong id="p-selisih">0</strong></div>
+              <div>Nilai Selisih: <strong id="p-nilai-selisih">Rp 0</strong></div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn" id="btn-submit-mutasi" type="submit">Simpan Mutasi ke Spreadsheet</button>
+              <span id="mutasi-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Riwayat Stock Opname Harian</span><span class="muted" id="mutasi-count">0 baris</span></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>No</th><th>Tanggal</th><th>Kode</th><th>Nama Barang</th><th>Masuk</th><th>Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Petugas</th>
-                </tr>
-              </thead>
+              <thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Nama Barang</th><th>Masuk</th><th>Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Petugas</th></tr></thead>
               <tbody id="tabel-mutasi"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 4: REKAP BULANAN -->
+      <!-- REKAP BULANAN -->
       <section class="view" id="view-rekap">
         <div class="card">
           <div class="card-title"><span>Rekap Bulanan</span><span class="muted" id="rekap-count">0 baris</span></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Total Masuk</th><th>Total Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status Akhir</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Total Masuk</th><th>Total Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status Akhir</th></tr></thead>
               <tbody id="tabel-rekap"></tbody>
             </table>
           </div>
@@ -396,7 +459,6 @@
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxEXajJlaKBxH7orfLR1BwlryupGDnDIhcaT0s2qjvcxqT9la_V0pKXIgnC6BK8-FQlA/exec';
     const FALLBACK_JSON_URL = './data/stock-opname.json';
-
     let state = { masterBarang: [], mutasiHarian: [], rekapBulanan: [], kpi: {} };
 
     function loadJsonp(url, timeoutMs = 15000) {
@@ -424,7 +486,8 @@
         ...item,
         no: i + 1,
         sisaStok: Number(item.sisaStok ?? 0),
-        stokMinimal: Number(item.stokMinimal ?? 0)
+        stokMinimal: Number(item.stokMinimal ?? 0),
+        hargaSatuan: Number(item.hargaSatuan ?? 0)
       }));
       const totalStok = masterBarang.reduce((s, i) => s + i.sisaStok, 0);
       const stokPerKategori = {};
@@ -495,6 +558,31 @@
       }).join('');
     }
 
+    function populateMutasiOptions() {
+      const sel = document.getElementById('m-kode');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih Barang --</option>' +
+        state.masterBarang.map(i => `<option value="${i.kodeBarang}">${i.kodeBarang} — ${i.namaBarang}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function updateMutasiPreview() {
+      const saldoAwal = Number(document.getElementById('m-saldo-awal').value || 0);
+      const masuk = Number(document.getElementById('m-masuk').value || 0);
+      const keluar = Number(document.getElementById('m-keluar').value || 0);
+      const fisik = Number(document.getElementById('m-fisik').value || 0);
+      const harga = Number(document.getElementById('m-harga').value || 0);
+
+      const saldoAkhir = saldoAwal + masuk - keluar;
+      const selisih = fisik - saldoAkhir;
+      const nilaiSelisih = selisih * harga;
+
+      document.getElementById('p-saldo-akhir').textContent = saldoAkhir.toLocaleString('id-ID');
+      document.getElementById('p-selisih').textContent = selisih.toLocaleString('id-ID');
+      document.getElementById('p-nilai-selisih').textContent = `Rp ${nilaiSelisih.toLocaleString('id-ID')}`;
+      document.getElementById('m-status').value = selisih === 0 ? 'Sesuai' : 'Selisih';
+    }
+
     function renderAll() {
       const { kpi, masterBarang, mutasiHarian, rekapBulanan, source, syncedAt } = state;
       document.getElementById('source-label').textContent = source;
@@ -513,23 +601,19 @@
       document.getElementById('leg-aman').textContent = amanCount;
       document.getElementById('leg-habis').textContent = habisCount;
 
-      const katRows = Object.entries(kpi.stokPerKategori)
-        .map(([label, val]) => ({ label, val }))
-        .sort((a, b) => b.val - a.val);
-      renderBars('stok-per-kategori', katRows);
-
-      const topRows = [...masterBarang]
-        .sort((a, b) => b.sisaStok - a.sisaStok)
-        .slice(0, 6)
-        .map(i => ({ label: i.namaBarang, val: i.sisaStok }));
-      renderBars('top-stok', topRows);
+      renderBars('stok-per-kategori', Object.entries(kpi.stokPerKategori)
+        .map(([label, val]) => ({ label, val })).sort((a, b) => b.val - a.val));
+      renderBars('top-stok', [...masterBarang]
+        .sort((a, b) => b.sisaStok - a.sisaStok).slice(0, 6)
+        .map(i => ({ label: i.namaBarang, val: i.sisaStok })));
 
       const katSel = document.getElementById('filter-kategori');
-      const prev = katSel.value;
+      const prevKat = katSel.value;
       const cats = [...new Set(masterBarang.map(i => i.kategori).filter(Boolean))];
       katSel.innerHTML = '<option value="">Semua Kategori</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
-      katSel.value = prev;
+      katSel.value = prevKat;
 
+      populateMutasiOptions();
       renderTables();
 
       document.getElementById('mutasi-count').textContent = `${mutasiHarian.length} baris`;
@@ -563,7 +647,58 @@
       }
     }
 
+    async function handleSubmitMutasi(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-mutasi');
+      const msg = document.getElementById('mutasi-msg');
+      btn.disabled = true;
+      msg.className = 'muted';
+      msg.textContent = 'Mengirim mutasi ke Spreadsheet...';
+
+      const payload = {
+        action: 'appendMutasi',
+        tanggalOpname: document.getElementById('m-tanggal').value,
+        kodeBarang: document.getElementById('m-kode').value.trim(),
+        namaBarang: document.getElementById('m-nama').value.trim(),
+        kategori: document.getElementById('m-kategori').value.trim(),
+        satuan: document.getElementById('m-satuan').value.trim(),
+        hargaSatuan: Number(document.getElementById('m-harga').value || 0),
+        saldoAwal: Number(document.getElementById('m-saldo-awal').value || 0),
+        masuk: Number(document.getElementById('m-masuk').value || 0),
+        keluar: Number(document.getElementById('m-keluar').value || 0),
+        stokFisik: Number(document.getElementById('m-fisik').value || 0),
+        kondisi: document.getElementById('m-kondisi').value,
+        statusPemeriksaan: document.getElementById('m-status').value,
+        petugas: document.getElementById('m-petugas').value.trim(),
+        keterangan: document.getElementById('m-ket').value.trim(),
+        linkFoto: document.getElementById('m-foto').value.trim()
+      };
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        msg.className = 'msg-ok';
+        msg.textContent = 'Mutasi terkirim! Menyinkronkan ulang data...';
+        document.getElementById('m-masuk').value = 0;
+        document.getElementById('m-keluar').value = 0;
+        document.getElementById('m-ket').value = '';
+        document.getElementById('m-foto').value = '';
+        setTimeout(syncData, 1500);
+      } catch (err) {
+        msg.className = 'msg-err';
+        msg.textContent = `Gagal mengirim mutasi: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('m-tanggal').value = new Date().toISOString().slice(0, 10);
+
       document.querySelectorAll('.nav button[data-view]').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
@@ -572,11 +707,31 @@
           document.getElementById(`view-${btn.dataset.view}`).classList.add('active');
         });
       });
+
+      document.getElementById('m-kode').addEventListener('change', (e) => {
+        const item = state.masterBarang.find(i => i.kodeBarang === e.target.value);
+        if (!item) return;
+        document.getElementById('m-nama').value = item.namaBarang || '';
+        document.getElementById('m-kategori').value = item.kategori || '';
+        document.getElementById('m-satuan').value = item.satuan || '';
+        document.getElementById('m-harga').value = item.hargaSatuan || 0;
+        document.getElementById('m-saldo-awal').value = item.sisaStok || 0;
+        document.getElementById('m-fisik').value = item.sisaStok || 0;
+        updateMutasiPreview();
+      });
+
+      ['m-saldo-awal', 'm-masuk', 'm-keluar', 'm-fisik', 'm-harga'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateMutasiPreview);
+      });
+
+      document.getElementById('form-mutasi').addEventListener('submit', handleSubmitMutasi);
       document.getElementById('btn-theme').addEventListener('click', () => document.body.classList.toggle('dark'));
       document.getElementById('btn-reload').addEventListener('click', syncData);
       document.getElementById('search-input').addEventListener('input', renderTables);
       document.getElementById('filter-kategori').addEventListener('change', renderTables);
       document.getElementById('filter-status').addEventListener('change', renderTables);
+
+      updateMutasiPreview();
       syncData();
     });
   </script>
