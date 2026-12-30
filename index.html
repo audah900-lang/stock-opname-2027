@@ -22,6 +22,8 @@
       --danger-text: #991b1b;
       --ok-bg: rgba(47, 93, 80, 0.16);
       --ok-text: #1f4b3f;
+      --skel-base: rgba(108, 95, 85, 0.14);
+      --skel-shine: rgba(255, 250, 244, 0.65);
     }
 
     body.dark {
@@ -39,6 +41,8 @@
       --danger-text: #fecaca;
       --ok-bg: rgba(104, 166, 145, 0.22);
       --ok-text: #bbf7d0;
+      --skel-base: rgba(255, 255, 255, 0.08);
+      --skel-shine: rgba(255, 255, 255, 0.18);
     }
 
     * { box-sizing: border-box; }
@@ -240,6 +244,43 @@
       transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    /* Skeleton Loading */
+    @keyframes skelShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .skel {
+      position: relative;
+      overflow: hidden;
+      background: var(--skel-base);
+      border-radius: 10px;
+      color: transparent !important;
+      user-select: none;
+    }
+    .skel::after {
+      content: "";
+      position: inset;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, var(--skel-shine), transparent);
+      animation: skelShimmer 1.35s ease-in-out infinite;
+    }
+    .skel-line { height: 14px; width: 100%; }
+    .skel-line.sm { width: 55%; height: 12px; }
+    .skel-kpi { height: 34px; width: 72%; margin-top: 6px; border-radius: 12px; }
+    .skel-bar-row {
+      display: grid; grid-template-columns: 110px 1fr 38px; gap: 8px; align-items: center;
+    }
+    .skel-bar { height: 12px; border-radius: 999px; }
+    .skel-circle {
+      width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0;
+    }
+    .skel-row td { padding: 11px 12px; }
+    .skel-cell { height: 14px; width: 85%; border-radius: 8px; }
+    .skel-cell.short { width: 50%; }
+    body.loading .hero-metric .big,
+    body.loading .hero-metric .foot { opacity: 0.45; }
+
     /* Filters & Form */
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     select, input[type="date"], input[type="number"], input[type="text"] {
@@ -309,9 +350,12 @@
     @media (max-width: 1024px) {
       .hero, .charts-grid { grid-template-columns: 1fr; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .skel::after, .view.active { animation: none; }
+    }
   </style>
 </head>
-<body>
+<body class="loading">
   <div class="glass-frame">
     <!-- Top Glass Navigation -->
     <header class="topnav">
@@ -365,7 +409,7 @@
       <div class="charts-grid">
         <div class="glass-card">
           <div class="card-head"><h2 class="card-title">Ketersediaan Stok</h2><span class="muted">Rasio</span></div>
-          <div class="donut-wrap">
+          <div class="donut-wrap" id="donut-container">
             <svg width="116" height="116" viewBox="0 0 116 116">
               <circle cx="58" cy="58" r="42" fill="none" stroke="rgba(108,95,85,0.22)" stroke-width="18"></circle>
               <circle id="donut-ok" cx="58" cy="58" r="42" fill="none" stroke="#2f5d50" stroke-width="18"
@@ -502,6 +546,54 @@
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxEXajJlaKBxH7orfLR1BwlryupGDnDIhcaT0s2qjvcxqT9la_V0pKXIgnC6BK8-FQlA/exec';
     const FALLBACK_JSON_URL = './data/stock-opname.json';
     let state = { masterBarang: [], mutasiHarian: [], rekapBulanan: [], kpi: {} };
+
+    function setSkeletonLoading(active) {
+      document.body.classList.toggle('loading', active);
+
+      const kpiIds = ['kpi-total-barang', 'kpi-total-stok', 'kpi-total-mutasi', 'kpi-restock'];
+      kpiIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('skel', active);
+        el.classList.toggle('skel-kpi', active);
+      });
+
+      const sourceEl = document.getElementById('source-label');
+      const syncEl = document.getElementById('sync-status');
+      sourceEl.classList.toggle('skel', active);
+      sourceEl.classList.toggle('skel-line', active);
+      syncEl.classList.toggle('skel', active);
+      syncEl.classList.toggle('skel-line', active);
+      syncEl.classList.toggle('sm', active);
+
+      if (!active) return;
+
+      const makeBars = (id) => {
+        document.getElementById(id).innerHTML = Array.from({ length: 5 }, () => `
+          <div class="skel-bar-row">
+            <div class="skel skel-bar" style="width:90%"></div>
+            <div class="skel skel-bar"></div>
+            <div class="skel skel-bar"></div>
+          </div>
+        `).join('');
+      };
+      makeBars('stok-per-kategori');
+      makeBars('top-stok');
+
+      const makeRows = (tbodyId, cols, count = 6) => {
+        document.getElementById(tbodyId).innerHTML = Array.from({ length: count }, (_, idx) => `
+          <tr class="skel-row">
+            ${Array.from({ length: cols }, (__, c) => `
+              <td><div class="skel skel-cell ${c === 0 || c === cols - 1 ? 'short' : ''}"></div></td>
+            `).join('')}
+          </tr>
+        `).join('');
+      };
+      makeRows('tabel-master', 7, 7);
+      makeRows('tabel-inventory', 9, 7);
+      makeRows('tabel-mutasi', 10, 5);
+      makeRows('tabel-rekap', 8, 5);
+    }
 
     function loadJsonp(url, timeoutMs = 15000) {
       return new Promise((resolve, reject) => {
@@ -692,9 +784,12 @@
         <td>${r.totalMasuk}</td><td>${r.totalKeluar}</td><td>${r.stokFisikTerakhir}</td>
         <td>${r.totalSelisihQty}</td><td>${r.statusAkhir || '-'}</td>
       </tr>`).join('');
+
+      setSkeletonLoading(false);
     }
 
     async function syncData() {
+      setSkeletonLoading(true);
       document.getElementById('sync-status').textContent = 'Menyinkronkan...';
       try {
         const raw = await loadJsonp(APPS_SCRIPT_URL);
@@ -703,10 +798,15 @@
         renderAll();
       } catch (err) {
         console.warn('Fallback ke JSON lokal:', err);
-        const raw = await loadFallback();
-        state = normalize(raw);
-        renderAll();
-        document.getElementById('sync-status').textContent += ' (Fallback)';
+        try {
+          const raw = await loadFallback();
+          state = normalize(raw);
+          renderAll();
+          document.getElementById('sync-status').textContent += ' (Fallback)';
+        } catch (fbErr) {
+          setSkeletonLoading(false);
+          document.getElementById('sync-status').textContent = `Gagal memuat: ${fbErr.message}`;
+        }
       }
     }
 
@@ -797,7 +897,7 @@
       document.querySelectorAll('tbody').forEach(tbody => {
         tbody.addEventListener('click', (e) => {
           const tr = e.target.closest('tr');
-          if (!tr) return;
+          if (!tr || tr.classList.contains('skel-row')) return;
           tbody.querySelectorAll('tr.row-picked').forEach(r => r.classList.remove('row-picked'));
           tr.classList.add('row-picked');
           pulseEl(tr, 1.008);
