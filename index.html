@@ -4,456 +4,461 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>Stock Opname 2027 — Dashboard</title>
+  <title>Stock Opname 2027 — Glassy Dashboard</title>
   <style>
     :root {
-      --sidebar: #1f4558;
-      --sidebar-hover: #2c5b72;
-      --sidebar-active: #eef4f7;
-      --sidebar-active-text: #1f4558;
-      --bg: #d9e6ee;
-      --shell: #eef4f7;
-      --card: #ffffff;
-      --text: #162731;
-      --muted: #607582;
-      --border: #dce6ec;
-      --accent: #3d6b80;
-      --accent-soft: #e6f0f5;
-      --danger-bg: #fdecec;
-      --danger-text: #b42318;
-      --ok-bg: #e7f6ee;
-      --ok-text: #157347;
+      --glass-bg: rgba(247, 241, 234, 0.72);
+      --glass-strong: rgba(255, 250, 244, 0.84);
+      --glass-dark: rgba(34, 29, 25, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.55);
+      --text: #221c18;
+      --muted: #6c5f55;
+      --pill-bg: rgba(255, 250, 244, 0.52);
+      --pill-active: #2f5d50;
+      --pill-active-text: #f8f5f0;
+      --accent: #2f5d50;
+      --warm: #9c6644;
+      --danger-bg: rgba(180, 35, 24, 0.14);
+      --danger-text: #991b1b;
+      --ok-bg: rgba(47, 93, 80, 0.16);
+      --ok-text: #1f4b3f;
     }
 
     body.dark {
-      --bg: #0e1b22;
-      --shell: #14242d;
-      --card: #1b2f3a;
-      --text: #e6f0f5;
-      --muted: #9cb3c0;
-      --border: #2a4351;
-      --accent: #5fa0bc;
-      --accent-soft: #233a47;
-      --sidebar: #101e26;
-      --sidebar-active: #233a47;
-      --sidebar-active-text: #e6f0f5;
+      --glass-bg: rgba(26, 23, 21, 0.72);
+      --glass-strong: rgba(38, 34, 31, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text: #f5efe8;
+      --muted: #c2b4a7;
+      --pill-bg: rgba(255, 255, 255, 0.08);
+      --pill-active: #68a691;
+      --pill-active-text: #121715;
+      --accent: #68a691;
+      --warm: #d49b6a;
+      --danger-bg: rgba(248, 113, 113, 0.18);
+      --danger-text: #fecaca;
+      --ok-bg: rgba(104, 166, 145, 0.22);
+      --ok-text: #bbf7d0;
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: linear-gradient(135deg, #c9dce7, #e7f0f5);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(186, 145, 110, 0.55), transparent 45%),
+        radial-gradient(circle at 88% 20%, rgba(47, 93, 80, 0.48), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(120, 88, 65, 0.6), transparent 55%),
+        linear-gradient(145deg, #2a221d 0%, #5a4638 45%, #24332e 100%);
     }
-    body.dark { background: #0b151b; }
 
-    .app {
-      max-width: 1340px;
+    .glass-frame {
+      max-width: 1320px;
       margin: 0 auto;
-      background: var(--shell);
-      border-radius: 18px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 230px 1fr;
-      min-height: calc(100vh - 32px);
-      box-shadow: 0 20px 50px rgba(15, 34, 46, 0.14);
-      border: 1px solid var(--border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 22px 24px 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    aside {
-      background: var(--sidebar);
-      color: #dce9ef;
-      padding: 22px 14px;
+    /* Top Glass Nav */
+    .topnav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.01em;
+    }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: var(--glass-dark); color: #f8f5f0;
+      display: grid; place-items: center; font-size: 0.85rem;
+      border: 1px solid var(--glass-border);
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
+    }
+    .nav-pills button {
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .nav-pills button.active {
+      background: var(--pill-active);
+      color: var(--pill-active-text);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .top-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      min-width: 210px;
+    }
+    .search-pill input {
+      border: 0; outline: 0; background: transparent;
+      color: var(--text); width: 100%; font-size: 0.86rem;
+    }
+
+    .btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-dark);
+      color: #f8f5f0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: var(--glass-strong);
+      color: var(--text);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Hero Header */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .glass-card {
+      background: var(--glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(34, 28, 24, 0.06);
+    }
+    .hero h1 { margin: 0; font-size: 1.85rem; letter-spacing: -0.02em; }
+    .hero-sub { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+    .hero-meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .hero-metric {
+      background: linear-gradient(135deg, rgba(40, 32, 27, 0.86), rgba(47, 93, 80, 0.78));
+      color: #f8f5f0;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 20px;
+      padding: 18px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .profile {
-      text-align: center;
-      padding-bottom: 18px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-      margin-bottom: 16px;
-    }
-    .avatar {
-      width: 64px; height: 64px; border-radius: 50%;
-      margin: 0 auto 10px;
-      background: var(--accent-soft);
-      color: var(--sidebar);
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 1.2rem;
-    }
-    .profile-name { font-weight: 700; font-size: 0.98rem; }
-    .profile-sub { font-size: 0.76rem; opacity: 0.78; margin-top: 2px; word-break: break-word; }
+    .hero-metric .tag { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; }
+    .hero-metric .big { font-size: 2.2rem; font-weight: 800; line-height: 1.1; margin: 6px 0; }
+    .hero-metric .foot { font-size: 0.82rem; opacity: 0.85; }
 
-    .nav { display: flex; flex-direction: column; gap: 6px; }
-    .nav button {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: #dce9ef;
-      border: 0;
-      border-radius: 10px 0 0 10px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav button:hover { background: var(--sidebar-hover); }
-    .nav button.active {
-      background: var(--sidebar-active);
-      color: var(--sidebar-active-text);
-    }
-
-    .side-footer { padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
-    .btn-ghost {
-      width: 100%; background: rgba(255,255,255,0.08); color: #fff;
-      border: 0; border-radius: 10px; padding: 10px; font-weight: 600; cursor: pointer;
-    }
-
-    main { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar {
-      display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: center; justify-content: space-between;
-    }
-    .greeting h1 { margin: 0; font-size: 1.35rem; }
-    .greeting small { color: var(--muted); font-size: 0.82rem; }
-
-    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .search-box {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 999px; padding: 7px 14px; display: flex; align-items: center; gap: 8px;
-      min-width: 240px;
-    }
-    .search-box input {
-      border: 0; outline: 0; background: transparent; color: var(--text); width: 100%; font-size: 0.88rem;
-    }
-    .btn {
-      background: var(--sidebar); color: #fff; border: 0; border-radius: 10px;
-      padding: 9px 14px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
-    }
-    .btn:hover { opacity: 0.92; }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .card-title {
-      font-weight: 700; font-size: 0.98rem; margin: 0 0 12px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    }
-    .muted { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
-
-    .overview {
-      background: var(--accent-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
+    /* KPI Strip */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
     }
-    .kpi-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex; align-items: center; gap: 12px;
-    }
-    .kpi-box.warn { border-color: #f3b5b5; background: #fff8f8; }
-    body.dark .kpi-box.warn { background: #2d1d21; border-color: #6d3239; }
-    .kpi-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: var(--accent-soft); color: var(--sidebar);
-      display: grid; place-items: center; font-weight: 800; font-size: 1rem;
-    }
-    .kpi-num { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
-    .kpi-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.65rem; font-weight: 800; margin-top: 6px; }
+    .kpi-warn { border-color: rgba(180, 35, 24, 0.35); }
 
-    .mid-grid {
+    /* Charts Grid */
+    .charts-grid {
       display: grid;
       grid-template-columns: 1fr 1.25fr 1.2fr;
       gap: 14px;
     }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-title { font-weight: 700; font-size: 0.96rem; margin: 0; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
     .donut-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .legend { display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; }
-    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+    .legend { display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 7px; }
 
     .bar-list { display: flex; flex-direction: column; gap: 9px; }
     .bar-row { display: grid; grid-template-columns: 135px 1fr 48px; gap: 8px; align-items: center; font-size: 0.8rem; }
-    .bar-track { height: 10px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--sidebar); border-radius: 999px; }
+    .bar-track { height: 10px; background: rgba(47, 93, 80, 0.14); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    /* Filters & Form */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     select, input[type="date"], input[type="number"], input[type="text"] {
-      border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px;
-      background: var(--card); color: var(--text); font-size: 0.86rem; width: 100%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      width: 100%;
     }
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
     }
-    .field label {
-      display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600;
-    }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .preview-bar {
       margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--accent-soft);
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--pill-bg);
+      border: 1px solid var(--glass-border);
       display: flex; flex-wrap: wrap; gap: 18px;
       font-size: 0.86rem;
     }
-    .form-actions {
-      margin-top: 12px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    }
-    .msg-ok { color: var(--ok-text); font-weight: 600; font-size: 0.86rem; }
-    .msg-err { color: var(--danger-text); font-weight: 600; font-size: 0.86rem; }
+    .form-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .msg-ok { color: var(--ok-text); font-weight: 700; font-size: 0.86rem; }
+    .msg-err { color: var(--danger-text); font-weight: 700; font-size: 0.86rem; }
 
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+    }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: var(--accent-soft); font-weight: 700; position: sticky; top: 0; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(108, 95, 85, 0.14); text-align: left; }
+    th { background: var(--pill-bg); font-weight: 700; position: sticky; top: 0; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
     .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
     .badge-habis { background: var(--danger-bg); color: var(--danger-text); }
 
     .view { display: none; }
-    .view.active { display: flex; flex-direction: column; gap: 14px; }
+    .view.active { display: flex; flex-direction: column; gap: 16px; }
 
-    @media (max-width: 1024px) { .mid-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 780px) {
-      .app { grid-template-columns: 1fr; }
-      aside { padding: 14px; }
-      .nav { flex-direction: row; overflow-x: auto; }
-      .nav button { border-radius: 10px; white-space: nowrap; }
+    @media (max-width: 1024px) {
+      .hero, .charts-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <aside>
-      <div>
-        <div class="profile">
-          <div class="avatar">SO</div>
-          <div class="profile-name">Stock Opname 2027</div>
-          <div class="profile-sub" id="source-label">Gudang Kelurahan</div>
-        </div>
-        <nav class="nav">
-          <button class="active" data-view="dashboard">Dashboard</button>
-          <button data-view="inventory">Inventory</button>
-          <button data-view="mutasi">Mutasi Harian</button>
-          <button data-view="rekap">Rekap Bulanan</button>
-        </nav>
-      </div>
-      <div class="side-footer">
-        <button class="btn-ghost" id="btn-theme" type="button">Mode Gelap / Terang</button>
-      </div>
-    </aside>
-
-    <main>
-      <div class="topbar">
-        <div class="greeting">
-          <h1>Selamat Datang, Tim Gudang!</h1>
-          <small id="sync-status">Menyinkronkan data...</small>
-        </div>
-        <div class="top-actions">
-          <div class="search-box">
-            <span>🔍</span>
-            <input id="search-input" type="search" placeholder="Cari kode atau nama barang..." />
-          </div>
-          <button class="btn" id="btn-reload" type="button">Muat Ulang</button>
-        </div>
+  <div class="glass-frame">
+    <!-- Top Glass Navigation -->
+    <header class="topnav">
+      <div class="brand">
+        <div class="brand-mark">SO</div>
+        <span>Stock Opname 2027</span>
       </div>
 
-      <!-- DASHBOARD -->
-      <section class="view active" id="view-dashboard">
-        <div class="overview">
-          <div class="card-title"><span>Overview</span><span class="muted">Live Spreadsheet</span></div>
-          <div class="kpi-grid">
-            <div class="kpi-box"><div class="kpi-icon">📦</div><div><div class="kpi-num" id="kpi-total-barang">-</div><div class="kpi-lbl">Total Barang</div></div></div>
-            <div class="kpi-box"><div class="kpi-icon">📊</div><div><div class="kpi-num" id="kpi-total-stok">-</div><div class="kpi-lbl">Total Stok</div></div></div>
-            <div class="kpi-box"><div class="kpi-icon">🧾</div><div><div class="kpi-num" id="kpi-total-mutasi">-</div><div class="kpi-lbl">Catatan Mutasi</div></div></div>
-            <div class="kpi-box warn"><div class="kpi-icon">⚠️</div><div><div class="kpi-num" id="kpi-restock">-</div><div class="kpi-lbl">Perlu Restock / Habis</div></div></div>
-          </div>
-        </div>
+      <nav class="nav-pills">
+        <button class="active" data-view="dashboard">Dashboard</button>
+        <button data-view="inventory">Inventory</button>
+        <button data-view="mutasi">Mutasi Harian</button>
+        <button data-view="rekap">Rekap Bulanan</button>
+      </nav>
 
-        <div class="mid-grid">
-          <div class="card">
-            <div class="card-title"><span>Ketersediaan Stok</span><span class="muted">Rasio</span></div>
-            <div class="donut-wrap">
-              <svg width="116" height="116" viewBox="0 0 116 116">
-                <circle cx="58" cy="58" r="42" fill="none" stroke="#dce6ec" stroke-width="18"></circle>
-                <circle id="donut-ok" cx="58" cy="58" r="42" fill="none" stroke="#1f4558" stroke-width="18"
-                  stroke-dasharray="0 264" transform="rotate(-90 58 58)"></circle>
-                <text id="donut-pct" x="58" y="63" text-anchor="middle" font-size="18" font-weight="800" fill="#162731">0%</text>
-              </svg>
-              <div class="legend">
-                <div><span class="dot" style="background:#1f4558"></span>Stok Aman: <strong id="leg-aman">0</strong></div>
-                <div><span class="dot" style="background:#dce6ec"></span>Habis / Restock: <strong id="leg-habis">0</strong></div>
-              </div>
+      <div class="top-right">
+        <div class="search-pill">
+          <span>🔍</span>
+          <input id="search-input" type="search" placeholder="Cari kode / nama..." />
+        </div>
+        <button class="btn secondary" id="btn-theme" type="button">Tema</button>
+        <button class="btn" id="btn-reload" type="button">Muat Ulang</button>
+      </div>
+    </header>
+
+    <!-- Hero Glass Banner -->
+    <section class="hero">
+      <div class="glass-card">
+        <h1>Selamat Datang, Tim Gudang!</h1>
+        <div class="hero-sub" id="source-label">Menghubungkan ke Spreadsheet...</div>
+        <div class="hero-meta">
+          <span class="muted" id="sync-status">Menyinkronkan data...</span>
+        </div>
+      </div>
+      <div class="hero-metric">
+        <div class="tag">Total Unit Tersedia</div>
+        <div class="big" id="hero-total-stok">-</div>
+        <div class="foot"><span id="hero-total-barang">-</span> item aktif di Master Barang</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="glass-card"><div class="kpi-label">Total Barang</div><div class="kpi-val" id="kpi-total-barang">-</div></div>
+        <div class="glass-card"><div class="kpi-label">Total Stok</div><div class="kpi-val" id="kpi-total-stok">-</div></div>
+        <div class="glass-card"><div class="kpi-label">Catatan Mutasi</div><div class="kpi-val" id="kpi-total-mutasi">-</div></div>
+        <div class="glass-card kpi-warn"><div class="kpi-label">Perlu Restock / Habis</div><div class="kpi-val" id="kpi-restock">-</div></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="glass-card">
+          <div class="card-head"><h2 class="card-title">Ketersediaan Stok</h2><span class="muted">Rasio</span></div>
+          <div class="donut-wrap">
+            <svg width="116" height="116" viewBox="0 0 116 116">
+              <circle cx="58" cy="58" r="42" fill="none" stroke="rgba(108,95,85,0.22)" stroke-width="18"></circle>
+              <circle id="donut-ok" cx="58" cy="58" r="42" fill="none" stroke="#2f5d50" stroke-width="18"
+                stroke-dasharray="0 264" transform="rotate(-90 58 58)"></circle>
+              <text id="donut-pct" x="58" y="63" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">0%</text>
+            </svg>
+            <div class="legend">
+              <div><span class="dot" style="background:#2f5d50"></span>Stok Aman: <strong id="leg-aman">0</strong></div>
+              <div><span class="dot" style="background:rgba(108,95,85,0.4)"></span>Habis / Restock: <strong id="leg-habis">0</strong></div>
             </div>
           </div>
-          <div class="card"><div class="card-title"><span>Stok per Kategori</span><span class="muted">Unit</span></div><div class="bar-list" id="stok-per-kategori"></div></div>
-          <div class="card"><div class="card-title"><span>Top Stok Terbanyak</span><span class="muted">Master</span></div><div class="bar-list" id="top-stok"></div></div>
         </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>Ringkasan Master Barang</span>
-            <div class="filters" style="margin:0;">
-              <select id="filter-kategori" style="width:auto;"><option value="">Semua Kategori</option></select>
-              <select id="filter-status" style="width:auto;">
-                <option value="">Semua Status</option>
-                <option value="Stok Aman">Stok Aman</option>
-                <option value="Habis">Habis</option>
+        <div class="glass-card">
+          <div class="card-head"><h2 class="card-title">Stok per Kategori</h2><span class="muted">Unit</span></div>
+          <div class="bar-list" id="stok-per-kategori"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head"><h2 class="card-title">Top Stok Terbanyak</h2><span class="muted">Master</span></div>
+          <div class="bar-list" id="top-stok"></div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head">
+          <h2 class="card-title">Ringkasan Master Barang</h2>
+          <div class="filters">
+            <select id="filter-kategori" style="width:auto;"><option value="">Semua Kategori</option></select>
+            <select id="filter-status" style="width:auto;">
+              <option value="">Semua Status</option>
+              <option value="Stok Aman">Stok Aman</option>
+              <option value="Habis">Habis</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th></tr></thead>
+            <tbody id="tabel-master"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INVENTORY -->
+    <section class="view" id="view-inventory">
+      <div class="glass-card">
+        <div class="card-head"><h2 class="card-title">Daftar Lengkap Inventory</h2><span class="muted" id="inv-count">0 item</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Spesifikasi</th><th>Kategori</th><th>Satuan</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th></tr></thead>
+            <tbody id="tabel-inventory"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MUTASI HARIAN + FORM POST -->
+    <section class="view" id="view-mutasi">
+      <div class="glass-card">
+        <div class="card-head"><h2 class="card-title">Input Mutasi Harian</h2><span class="muted">Kirim ke Sheet Stock Opname Harian</span></div>
+        <form id="form-mutasi">
+          <div class="form-grid">
+            <div class="field"><label for="m-tanggal">Tanggal Opname</label><input id="m-tanggal" type="date" required /></div>
+            <div class="field"><label for="m-kode">Pilih Barang (Master)</label><select id="m-kode" required><option value="">-- Pilih Barang --</option></select></div>
+            <div class="field"><label for="m-nama">Nama Barang</label><input id="m-nama" type="text" required /></div>
+            <div class="field"><label for="m-kategori">Kategori</label><input id="m-kategori" type="text" /></div>
+            <div class="field"><label for="m-satuan">Satuan</label><input id="m-satuan" type="text" /></div>
+            <div class="field"><label for="m-harga">Harga Satuan</label><input id="m-harga" type="number" min="0" step="any" value="0" /></div>
+            <div class="field"><label for="m-saldo-awal">Saldo Awal</label><input id="m-saldo-awal" type="number" step="any" value="0" required /></div>
+            <div class="field"><label for="m-masuk">Masuk</label><input id="m-masuk" type="number" min="0" step="any" value="0" required /></div>
+            <div class="field"><label for="m-keluar">Keluar</label><input id="m-keluar" type="number" min="0" step="any" value="0" required /></div>
+            <div class="field"><label for="m-fisik">Stok Fisik</label><input id="m-fisik" type="number" min="0" step="any" value="0" required /></div>
+            <div class="field">
+              <label for="m-kondisi">Kondisi</label>
+              <select id="m-kondisi">
+                <option value="Baik">Baik</option>
+                <option value="Rusak Ringan">Rusak Ringan</option>
+                <option value="Rusak Berat">Rusak Berat</option>
               </select>
             </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th></tr></thead>
-              <tbody id="tabel-master"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- INVENTORY -->
-      <section class="view" id="view-inventory">
-        <div class="card">
-          <div class="card-title"><span>Daftar Lengkap Inventory</span><span class="muted" id="inv-count">0 item</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Spesifikasi</th><th>Kategori</th><th>Satuan</th><th>Lokasi</th><th>Sisa Stok</th><th>Status</th></tr></thead>
-              <tbody id="tabel-inventory"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- MUTASI HARIAN + FORM POST -->
-      <section class="view" id="view-mutasi">
-        <div class="card">
-          <div class="card-title"><span>Input Mutasi Harian</span><span class="muted">Kirim ke Sheet Stock Opname Harian</span></div>
-          <form id="form-mutasi">
-            <div class="form-grid">
-              <div class="field">
-                <label for="m-tanggal">Tanggal Opname</label>
-                <input id="m-tanggal" type="date" required />
-              </div>
-              <div class="field">
-                <label for="m-kode">Pilih Barang (Master)</label>
-                <select id="m-kode" required><option value="">-- Pilih Barang --</option></select>
-              </div>
-              <div class="field">
-                <label for="m-nama">Nama Barang</label>
-                <input id="m-nama" type="text" required />
-              </div>
-              <div class="field">
-                <label for="m-kategori">Kategori</label>
-                <input id="m-kategori" type="text" />
-              </div>
-              <div class="field">
-                <label for="m-satuan">Satuan</label>
-                <input id="m-satuan" type="text" />
-              </div>
-              <div class="field">
-                <label for="m-harga">Harga Satuan</label>
-                <input id="m-harga" type="number" min="0" step="any" value="0" />
-              </div>
-              <div class="field">
-                <label for="m-saldo-awal">Saldo Awal</label>
-                <input id="m-saldo-awal" type="number" step="any" value="0" required />
-              </div>
-              <div class="field">
-                <label for="m-masuk">Masuk</label>
-                <input id="m-masuk" type="number" min="0" step="any" value="0" required />
-              </div>
-              <div class="field">
-                <label for="m-keluar">Keluar</label>
-                <input id="m-keluar" type="number" min="0" step="any" value="0" required />
-              </div>
-              <div class="field">
-                <label for="m-fisik">Stok Fisik</label>
-                <input id="m-fisik" type="number" min="0" step="any" value="0" required />
-              </div>
-              <div class="field">
-                <label for="m-kondisi">Kondisi</label>
-                <select id="m-kondisi">
-                  <option value="Baik">Baik</option>
-                  <option value="Rusak Ringan">Rusak Ringan</option>
-                  <option value="Rusak Berat">Rusak Berat</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="m-status">Status Pemeriksaan</label>
-                <select id="m-status">
-                  <option value="Sesuai">Sesuai</option>
-                  <option value="Selisih">Selisih</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="m-petugas">Petugas</label>
-                <input id="m-petugas" type="text" placeholder="Nama petugas" required />
-              </div>
-              <div class="field">
-                <label for="m-ket">Keterangan</label>
-                <input id="m-ket" type="text" placeholder="Catatan opname" />
-              </div>
-              <div class="field">
-                <label for="m-foto">Link Foto (Opsional)</label>
-                <input id="m-foto" type="text" placeholder="https://..." />
-              </div>
+            <div class="field">
+              <label for="m-status">Status Pemeriksaan</label>
+              <select id="m-status">
+                <option value="Sesuai">Sesuai</option>
+                <option value="Selisih">Selisih</option>
+              </select>
             </div>
-
-            <div class="preview-bar">
-              <div>Saldo Akhir Sistem: <strong id="p-saldo-akhir">0</strong></div>
-              <div>Selisih Qty: <strong id="p-selisih">0</strong></div>
-              <div>Nilai Selisih: <strong id="p-nilai-selisih">Rp 0</strong></div>
-            </div>
-
-            <div class="form-actions">
-              <button class="btn" id="btn-submit-mutasi" type="submit">Simpan Mutasi ke Spreadsheet</button>
-              <span id="mutasi-msg"></span>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><span>Riwayat Stock Opname Harian</span><span class="muted" id="mutasi-count">0 baris</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Nama Barang</th><th>Masuk</th><th>Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Petugas</th></tr></thead>
-              <tbody id="tabel-mutasi"></tbody>
-            </table>
+            <div class="field"><label for="m-petugas">Petugas</label><input id="m-petugas" type="text" placeholder="Nama petugas" required /></div>
+            <div class="field"><label for="m-ket">Keterangan</label><input id="m-ket" type="text" placeholder="Catatan opname" /></div>
+            <div class="field"><label for="m-foto">Link Foto (Opsional)</label><input id="m-foto" type="text" placeholder="https://..." /></div>
           </div>
-        </div>
-      </section>
 
-      <!-- REKAP BULANAN -->
-      <section class="view" id="view-rekap">
-        <div class="card">
-          <div class="card-title"><span>Rekap Bulanan</span><span class="muted" id="rekap-count">0 baris</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Total Masuk</th><th>Total Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status Akhir</th></tr></thead>
-              <tbody id="tabel-rekap"></tbody>
-            </table>
+          <div class="preview-bar">
+            <div>Saldo Akhir Sistem: <strong id="p-saldo-akhir">0</strong></div>
+            <div>Selisih Qty: <strong id="p-selisih">0</strong></div>
+            <div>Nilai Selisih: <strong id="p-nilai-selisih">Rp 0</strong></div>
           </div>
+
+          <div class="form-actions">
+            <button class="btn" id="btn-submit-mutasi" type="submit">Simpan Mutasi ke Spreadsheet</button>
+            <span id="mutasi-msg"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-head"><h2 class="card-title">Riwayat Stock Opname Harian</h2><span class="muted" id="mutasi-count">0 baris</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Nama Barang</th><th>Masuk</th><th>Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status</th><th>Petugas</th></tr></thead>
+            <tbody id="tabel-mutasi"></tbody>
+          </table>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
+
+    <!-- VIEW 4: REKAP BULANAN -->
+    <section class="view" id="view-rekap">
+      <div class="glass-card">
+        <div class="card-head"><h2 class="card-title">Rekap Bulanan</h2><span class="muted" id="rekap-count">0 baris</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Total Masuk</th><th>Total Keluar</th><th>Stok Fisik</th><th>Selisih</th><th>Status Akhir</th></tr></thead>
+            <tbody id="tabel-rekap"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -587,6 +592,8 @@
       const { kpi, masterBarang, mutasiHarian, rekapBulanan, source, syncedAt } = state;
       document.getElementById('source-label').textContent = source;
       document.getElementById('sync-status').textContent = `Sync: ${new Date(syncedAt).toLocaleString('id-ID')}`;
+      document.getElementById('hero-total-stok').textContent = kpi.totalStok.toLocaleString('id-ID');
+      document.getElementById('hero-total-barang').textContent = kpi.totalBarang;
       document.getElementById('kpi-total-barang').textContent = kpi.totalBarang;
       document.getElementById('kpi-total-stok').textContent = kpi.totalStok.toLocaleString('id-ID');
       document.getElementById('kpi-total-mutasi').textContent = mutasiHarian.length.toLocaleString('id-ID');
@@ -699,9 +706,9 @@
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('m-tanggal').value = new Date().toISOString().slice(0, 10);
 
-      document.querySelectorAll('.nav button[data-view]').forEach(btn => {
+      document.querySelectorAll('.nav-pills button[data-view]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.nav-pills button').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
           document.getElementById(`view-${btn.dataset.view}`).classList.add('active');
