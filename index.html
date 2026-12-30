@@ -85,7 +85,6 @@
         linear-gradient(155deg, #0d1a15 0%, #162821 58%, #0f1e19 100%);
     }
 
-    /* Full-bleed responsive container */
     .glass-frame {
       width: 100%;
       max-width: 1380px;
@@ -102,7 +101,6 @@
       gap: 16px;
     }
 
-    /* Sticky Top Navigation Bar */
     .topnav {
       position: sticky;
       top: 10px;
@@ -127,7 +125,6 @@
       display: grid; place-items: center; font-size: 0.8rem; font-weight: 800;
     }
 
-    /* Horizontal Single-Line Nav Pills (with active indicator) */
     .nav-pills {
       position: relative;
       display: flex;
@@ -160,10 +157,8 @@
     }
     .nav-pills button.active { color: var(--pill-active-text); }
 
-    /* Top Action Controls */
     .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Expandable Search Pill — allows typing and smooth scrolling */
     .search-expand {
       display: flex; align-items: center;
       width: 240px; max-width: 100%;
@@ -189,7 +184,6 @@
     }
     .search-expand input::placeholder { color: var(--muted); opacity: 0.88; }
 
-    /* Day/Night Toggle Switch */
     .theme-switch {
       position: relative; width: 58px; height: 32px; border-radius: 999px;
       border: 1px solid var(--fc-border);
@@ -207,7 +201,6 @@
     }
     body.dark .theme-thumb { transform: translateX(26px); }
 
-    /* Labeled Action Buttons */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -228,7 +221,6 @@
       border-radius: 999px; padding: 1px 7px; font-size: 0.7rem; font-weight: 800;
     }
 
-    /* Cards, Split Cards & Sticky Stacking Cards */
     .glass-card {
       background: var(--fc-cream-strong);
       backdrop-filter: blur(16px);
@@ -251,7 +243,6 @@
     .stack-wrap { display: flex; flex-direction: column; gap: 12px; }
     .stack-card { position: sticky; top: 82px; z-index: var(--z, 1); box-shadow: 0 16px 36px rgba(24, 43, 36, 0.14); }
 
-    /* GSAP Word-by-Word Reveal + Tracking Expand */
     .gsap-words .word { display: inline-block; margin-right: 0.28em; will-change: transform, opacity; }
     .tracking-expand {
       letter-spacing: 0.02em;
@@ -262,7 +253,6 @@
       letter-spacing: 0.11em;
     }
 
-    /* KPI & Charts Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
     .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .kpi-val { font-size: 1.6rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
@@ -278,7 +268,6 @@
     .bar-track { height: 10px; background: rgba(45, 90, 75, 0.14); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    /* Isolated Lenis Table Scrollers */
     .table-wrap {
       max-height: 420px;
       overflow: auto;
@@ -308,12 +297,11 @@
       font-size: 0.84rem;
       width: 100%;
     }
-    input::placeholder { color: var(--muted); opacity: 0.85; }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; }
 
     .view { display: none; }
     .view.active { display: flex; flex-direction: column; gap: 14px; }
 
-    /* Fixed Mobile Bottom Dock with icons + labels */
     .mobile-dock {
       display: none;
       position: fixed;
@@ -338,7 +326,6 @@
     }
     .mobile-dock button.active { background: var(--fc-forest); color: var(--fc-cream); }
 
-    /* Slide-Over Cart Drawer ("Masuk Keranjang") */
     .drawer-backdrop {
       position: fixed; inset: 0; z-index: 80;
       background: rgba(12, 24, 19, 0.52); backdrop-filter: blur(6px);
@@ -353,12 +340,35 @@
       box-shadow: -20px 0 50px rgba(0, 0, 0, 0.28);
     }
 
+    /* Modal Tambah Barang (Single & Bulk) */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(12, 24, 19, 0.58); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--fc-cream-strong); border: 1px solid var(--fc-glass-border);
+      border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
+    }
+    .mode-tabs {
+      display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: var(--pill-bg); border: 1px solid var(--fc-border);
+    }
+    .mode-tabs button {
+      border: 0; background: transparent; color: var(--text);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .mode-tabs button.active { background: var(--fc-forest); color: var(--fc-cream); }
+
     @media (max-width: 1024px) {
       .charts-grid, .split-card { grid-template-columns: 1fr; }
       .split-side { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.16); }
     }
 
-    /* Full-bleed responsive mobile fixes (<= 640px) */
     @media (max-width: 640px) {
       body { padding: 10px 10px 92px; }
       .glass-frame { width: 100%; max-width: 100%; padding: 12px; border-radius: 18px; gap: 12px; }
@@ -376,7 +386,7 @@
 </head>
 <body>
   <div class="glass-frame" id="app-frame">
-    <!-- Top Bar: Brand + Single-Line Horizontal Nav Pills + Search + Keranjang + Day/Night + Reload -->
+    <!-- Top Bar -->
     <header class="topnav">
       <div class="flex items-center justify-between gap-2">
         <div class="brand">
@@ -524,12 +534,11 @@
         </div>
       </div>
 
-      <!-- Sticky Stacking CRM Cards -->
       <section class="stack-wrap" aria-label="Sticky Stacking CRM Cards">
         <div class="glass-card split-card stack-card" style="--z:1;">
           <div class="split-main">
             <span class="tracking-expand text-[11px] font-bold uppercase text-[var(--accent)]">CRM Account Pipeline</span>
-            <h3 class="gsap-words text-base sm:text-lg font-extrabold">Petugas Lapangan & BAST</h3>
+            <h3 class="gsap-words text-base sm:text-lg font-extrabold">Petugas Lapangan &amp; BAST</h3>
             <div id="crm-accounts-chips" class="flex flex-wrap gap-2"></div>
           </div>
           <div class="split-side">
@@ -553,7 +562,6 @@
         </div>
       </section>
 
-      <!-- Ringkasan Master Barang -->
       <div class="glass-card">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
           <h2 class="gsap-words tracking-expand font-bold text-base">Ringkasan Master Barang</h2>
@@ -607,10 +615,9 @@
               <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="m-foto">Link Foto (Opsional)</label><input id="m-foto" type="url" placeholder="https://drive.google.com/..." /></div>
             </div>
 
-            <!-- Kamera / Galeri -> Google Drive Payload -->
             <div class="p-3 rounded-2xl border border-[var(--fc-border)] bg-[var(--pill-bg)] space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold">Bukti Foto (Kamera / Galeri -> Upload Drive)</span>
+                <span class="text-xs font-bold">Bukti Foto (Kamera / Galeri -&gt; Upload Drive)</span>
                 <div class="flex flex-wrap gap-2">
                   <label class="btn secondary !py-1.5 !px-3 !text-xs cursor-pointer">Kamera<input type="file" accept="image/*" capture="environment" id="input-camera" class="hidden" /></label>
                   <label class="btn secondary !py-1.5 !px-3 !text-xs cursor-pointer">Galeri<input type="file" accept="image/*" id="input-gallery" class="hidden" /></label>
@@ -675,9 +682,13 @@
       <div class="glass-card">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
           <h2 class="gsap-words tracking-expand font-bold text-base">Master Barang</h2>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span id="master-count" class="text-xs text-[var(--muted)]">0 item</span>
-            <button type="button" class="btn !py-1.5 !px-3 !text-xs" id="btn-open-cart-master">
+            <button type="button" class="btn !py-1.5 !px-3 !text-xs" id="btn-open-add-barang">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Tambah Barang</span>
+            </button>
+            <button type="button" class="btn secondary !py-1.5 !px-3 !text-xs" id="btn-open-cart-master">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
               <span>Keranjang Opname</span>
             </button>
@@ -725,7 +736,7 @@
     </section>
   </div>
 
-  <!-- Fixed Mobile Bottom Dock with icons + labels -->
+  <!-- Fixed Mobile Bottom Dock -->
   <nav class="mobile-dock" id="mobile-dock" aria-label="Navigasi Bawah Mobile">
     <button class="active" data-view="dashboard">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
@@ -753,7 +764,69 @@
     </button>
   </nav>
 
-  <!-- Slide-Over Keranjang Opname Drawer ("Masuk Keranjang") -->
+  <!-- Modal Tambah Barang (Single & Bulk) -->
+  <div class="modal-backdrop" id="add-barang-modal" role="dialog" aria-modal="true" aria-labelledby="add-barang-title">
+    <div class="modal-panel" data-lenis-prevent data-lenis-prevent-wheel>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--fc-border)] pb-3">
+        <div>
+          <h2 id="add-barang-title" class="tracking-expand font-extrabold text-base">Tambah Barang ke Master</h2>
+          <p class="text-xs text-[var(--muted)]">Input satuan atau massal (bulk) lalu sinkronkan ke Google Sheets.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="active" id="tab-mode-single">Satuan</button>
+            <button type="button" id="tab-mode-bulk">Bulk (Banyak)</button>
+          </div>
+          <button type="button" class="btn secondary !py-1.5 !px-3 !text-xs" id="btn-close-add-barang">Tutup</button>
+        </div>
+      </div>
+
+      <!-- Mode Satuan -->
+      <form id="form-add-single" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-kode">Kode Barang</label><input id="b-kode" type="text" placeholder="Contoh: KBR-030" required /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-nama">Nama Barang</label><input id="b-nama" type="text" placeholder="Contoh: Sabun Cuci Tangan" required /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-spek">Spesifikasi</label><input id="b-spek" type="text" placeholder="Jerigen 5L" /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-kategori">Kategori</label><input id="b-kategori" type="text" list="kategori-datalist" placeholder="Alat & Bahan Kebersihan" required /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-satuan">Satuan</label><input id="b-satuan" type="text" placeholder="Pcs / Botol / Pak" required /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-harga">Harga Satuan (Rp)</label><input id="b-harga" type="number" min="0" step="any" value="0" /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-lokasi">Lokasi</label><input id="b-lokasi" type="text" placeholder="Rak A-03 / GDG-RPT" /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-min">Stok Minimal</label><input id="b-min" type="number" min="0" step="any" value="0" /></div>
+          <div><label class="block text-xs font-semibold text-[var(--muted)] mb-1" for="b-stok">Sisa Stok Awal</label><input id="b-stok" type="number" min="0" step="any" value="0" required /></div>
+        </div>
+        <datalist id="kategori-datalist"></datalist>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span id="add-single-msg" class="text-xs font-semibold text-[var(--accent)]"></span>
+          <div class="flex gap-2">
+            <button type="button" class="btn secondary" id="btn-single-to-cart">Simpan &amp; Masuk Keranjang</button>
+            <button type="submit" class="btn">Simpan ke Master Barang</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Mode Bulk (Banyak Barang Sekaligus) -->
+      <div id="form-add-bulk" class="hidden space-y-3">
+        <div class="p-3 rounded-2xl bg-[var(--pill-bg)] border border-[var(--fc-border)] text-xs text-[var(--muted)] space-y-1">
+          <div class="font-bold text-[var(--text)]">Format Bulk (1 baris = 1 barang, pisahkan dengan <code>|</code> atau koma/tab):</div>
+          <div><code>Kode | Nama Barang | Spesifikasi | Kategori | Satuan | Harga | Lokasi | StokMin | SisaStok</code></div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" class="btn secondary !py-1 !px-2.5 !text-[11px]" id="btn-insert-bulk-sample">Isi Contoh 3 Barang</button>
+            <button type="button" class="btn secondary !py-1 !px-2.5 !text-[11px]" id="btn-clear-bulk">Bersihkan</button>
+          </div>
+        </div>
+        <textarea id="bulk-input" rows="7" placeholder="KBR-031 | Sapu Lidi | Gagang Kayu | Alat & Bahan Kebersihan | Pcs | 15000 | Rak A-04 | 5 | 20&#10;ELK-020 | Stop Kontak 4 Lubang | SNI 10A | Peralatan Listrik | Pcs | 35000 | Rak C-02 | 4 | 12"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="add-bulk-msg" class="text-xs font-semibold text-[var(--accent)]"></span>
+          <button type="button" class="btn" id="btn-submit-bulk">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>Import Semua ke Master Barang</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Keranjang Opname Drawer -->
   <div class="drawer-backdrop" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
     <div class="drawer-panel" data-lenis-prevent data-lenis-prevent-wheel>
       <div class="flex items-center justify-between border-b border-[var(--fc-border)] pb-3">
@@ -764,7 +837,6 @@
         <button type="button" class="btn secondary !py-1.5 !px-3 !text-xs" id="btn-close-cart">Tutup</button>
       </div>
 
-      <!-- Quick Add Row -->
       <div class="p-3 rounded-2xl bg-[var(--pill-bg)] border border-[var(--fc-border)] space-y-2">
         <label class="block text-xs font-bold" for="quick-add-select">Tambah Cepat ke Keranjang</label>
         <div class="flex gap-2">
@@ -776,10 +848,8 @@
         </div>
       </div>
 
-      <!-- Cart Items List -->
       <div id="cart-items" class="space-y-2.5 flex-1"></div>
 
-      <!-- Batch Metadata & Submit -->
       <div class="p-3 rounded-2xl bg-[var(--pill-bg)] border border-[var(--fc-border)] space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
           <div><label class="block text-[11px] font-semibold text-[var(--muted)] mb-1" for="cart-petugas">Petugas</label><input id="cart-petugas" type="text" placeholder="Nama petugas..." /></div>
@@ -828,6 +898,12 @@
 
     const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     const linkFotoHtml = (url) => url ? `<a class="text-[var(--accent)] font-semibold underline" href="${String(url).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">Buka Foto</a>` : '-';
+
+    function computeStatus(sisaStok, stokMinimal, explicitStatus) {
+      if (Number(sisaStok) <= 0) return 'Habis';
+      if (Number(stokMinimal) > 0 && Number(sisaStok) <= Number(stokMinimal)) return 'Restok';
+      return explicitStatus || 'Aman';
+    }
 
     function animateCountUp() {
       document.querySelectorAll('.count-up').forEach((el) => {
@@ -927,19 +1003,23 @@
     }
 
     function normalize(raw) {
-      const masterBarang = (raw.masterBarang || []).map((item, i) => ({
-        no: i + 1,
-        kodeBarang: item.kodeBarang ?? item.kode ?? '',
-        namaBarang: item.namaBarang ?? item.nama ?? '',
-        spesifikasi: item.spesifikasi ?? item.spek ?? '',
-        kategori: item.kategori ?? '',
-        satuan: item.satuan ?? '',
-        hargaSatuan: Number(item.hargaSatuan ?? item.harga ?? 0),
-        lokasi: item.lokasi ?? '',
-        stokMinimal: Number(item.stokMinimal ?? item.min ?? 0),
-        sisaStok: Number(item.sisaStok ?? item.stok ?? 0),
-        statusKetersediaan: item.statusKetersediaan ?? item.status ?? 'Aman'
-      }));
+      const masterBarang = (raw.masterBarang || []).map((item, i) => {
+        const stokMin = Number(item.stokMinimal ?? item.min ?? 0);
+        const sisa = Number(item.sisaStok ?? item.stok ?? 0);
+        return {
+          no: i + 1,
+          kodeBarang: item.kodeBarang ?? item.kode ?? '',
+          namaBarang: item.namaBarang ?? item.nama ?? '',
+          spesifikasi: item.spesifikasi ?? item.spek ?? '',
+          kategori: item.kategori ?? '',
+          satuan: item.satuan ?? '',
+          hargaSatuan: Number(item.hargaSatuan ?? item.harga ?? 0),
+          lokasi: item.lokasi ?? '',
+          stokMinimal: stokMin,
+          sisaStok: sisa,
+          statusKetersediaan: computeStatus(sisa, stokMin, item.statusKetersediaan ?? item.status)
+        };
+      });
       const mutasiHarian = (raw.mutasiHarian || []).map((m, i) => ({
         no: m.no ?? i + 1,
         tanggalOpname: m.tanggalOpname ?? m.tanggal ?? '',
@@ -966,7 +1046,7 @@
       const nilaiStok = masterBarang.reduce((s, i) => s + i.sisaStok * i.hargaSatuan, 0);
       const stokPerKategori = {};
       masterBarang.forEach((i) => { stokPerKategori[i.kategori || 'Lainnya'] = (stokPerKategori[i.kategori || 'Lainnya'] || 0) + i.sisaStok; });
-      const perluRestock = masterBarang.filter((i) => i.sisaStok <= 0 || i.statusKetersediaan === 'Habis' || (i.stokMinimal > 0 && i.sisaStok <= i.stokMinimal)).length;
+      const perluRestock = masterBarang.filter((i) => i.statusKetersediaan !== 'Aman').length;
       return { source: raw.source || 'Spreadsheet', syncedAt: raw.syncedAt || new Date().toISOString(), masterBarang, mutasiHarian, rekapBulanan, kpi: { totalBarang: masterBarang.length, totalStok, nilaiStok, perluRestock, stokPerKategori } };
     }
 
@@ -997,15 +1077,9 @@
         existing.stokFisik = Math.max(0, Number(existing.stokFisik) + (qtyFisik ?? 0));
       } else {
         cart.push({
-          kodeBarang: item.kodeBarang,
-          namaBarang: item.namaBarang,
-          kategori: item.kategori,
-          satuan: item.satuan,
-          hargaSatuan: item.hargaSatuan,
-          saldoAwal: item.sisaStok,
-          masuk: 0,
-          keluar: 0,
-          stokFisik: qtyFisik ?? item.sisaStok
+          kodeBarang: item.kodeBarang, namaBarang: item.namaBarang, kategori: item.kategori,
+          satuan: item.satuan, hargaSatuan: item.hargaSatuan, saldoAwal: item.sisaStok,
+          masuk: 0, keluar: 0, stokFisik: qtyFisik ?? item.sisaStok
         });
       }
       renderCart();
@@ -1059,7 +1133,7 @@
       const q = document.getElementById('search-input').value.trim().toLowerCase();
       const kat = document.getElementById('filter-kategori').value;
       const st = document.getElementById('filter-status').value;
-      const rows = state.masterBarang.filter((i) => (!q || (i.kodeBarang + ' ' + i.namaBarang + ' ' + i.kategori).toLowerCase().includes(q)) && (!kat || i.kategori === kat) && (!st || i.statusKetersediaan === st));
+      const rows = state.masterBarang.filter((i) => (!q || (i.kodeBarang + ' ' + i.namaBarang + ' ' + i.kategori + ' ' + i.lokasi).toLowerCase().includes(q)) && (!kat || i.kategori === kat) && (!st || i.statusKetersediaan === st));
 
       document.getElementById('tabel-dashboard-master').innerHTML = rows.map((i) => {
         const cls = i.statusKetersediaan === 'Aman' ? 'badge-ok' : 'badge-habis';
@@ -1104,11 +1178,13 @@
       const qSel = document.getElementById('quick-add-select');
       qSel.innerHTML = opts;
 
+      const cats = [...new Set(state.masterBarang.map((i) => i.kategori).filter(Boolean))];
       const kat = document.getElementById('filter-kategori');
       const prevKat = kat.value;
-      const cats = [...new Set(state.masterBarang.map((i) => i.kategori).filter(Boolean))];
       kat.innerHTML = '<option value="">Semua Kategori</option>' + cats.map((c) => `<option value="${c}">${c}</option>`).join('');
       kat.value = prevKat;
+
+      document.getElementById('kategori-datalist').innerHTML = cats.map((c) => `<option value="${c}"></option>`).join('');
     }
 
     function updatePreview() {
@@ -1125,7 +1201,18 @@
       document.getElementById('m-status').value = selisih === 0 ? 'Sesuai' : 'Selisih';
     }
 
+    function recomputeKpi() {
+      const totalStok = state.masterBarang.reduce((s, i) => s + i.sisaStok, 0);
+      const nilaiStok = state.masterBarang.reduce((s, i) => s + i.sisaStok * i.hargaSatuan, 0);
+      const stokPerKategori = {};
+      state.masterBarang.forEach((i) => { stokPerKategori[i.kategori || 'Lainnya'] = (stokPerKategori[i.kategori || 'Lainnya'] || 0) + i.sisaStok; });
+      const perluRestock = state.masterBarang.filter((i) => i.statusKetersediaan !== 'Aman').length;
+      state.kpi = { totalBarang: state.masterBarang.length, totalStok, nilaiStok, perluRestock, stokPerKategori };
+      state.masterBarang.forEach((m, idx) => { m.no = idx + 1; });
+    }
+
     function renderAll() {
+      recomputeKpi();
       const { kpi, masterBarang, mutasiHarian, rekapBulanan, source, syncedAt } = state;
       document.getElementById('source-label').textContent = source;
       document.getElementById('sync-status').textContent = `Sync: ${new Date(syncedAt).toLocaleString('id-ID')}`;
@@ -1149,7 +1236,7 @@
       document.getElementById('stack-selisih').textContent = `${Math.abs(mutasiHarian.reduce((s, m) => s + m.selisihQty, 0))} Unit`;
       document.getElementById('crm-accounts-chips').innerHTML = petugasList.map((p) => `<button type="button" class="btn secondary !py-1.5 !px-3 !text-xs crm-petugas-btn" data-petugas="${p}">${p}</button>`).join('');
 
-      const habis = masterBarang.filter((i) => i.sisaStok <= 0 || i.statusKetersediaan === 'Habis').length;
+      const habis = masterBarang.filter((i) => i.statusKetersediaan !== 'Aman').length;
       const aman = Math.max(0, masterBarang.length - habis);
       const pct = masterBarang.length ? Math.round((aman / masterBarang.length) * 100) : 0;
       const circ = 2 * Math.PI * 42;
@@ -1213,6 +1300,49 @@
       } catch (_) {}
     }
 
+    function upsertMasterItem(item) {
+      const kode = String(item.kodeBarang || '').trim();
+      if (!kode) return null;
+      const stokMin = Number(item.stokMinimal || 0);
+      const sisa = Number(item.sisaStok || 0);
+      const normalized = {
+        no: state.masterBarang.length + 1,
+        kodeBarang: kode,
+        namaBarang: String(item.namaBarang || kode).trim(),
+        spesifikasi: String(item.spesifikasi || '-').trim(),
+        kategori: String(item.kategori || 'Lainnya').trim(),
+        satuan: String(item.satuan || 'Pcs').trim(),
+        hargaSatuan: Number(item.hargaSatuan || 0),
+        lokasi: String(item.lokasi || '-').trim(),
+        stokMinimal: stokMin,
+        sisaStok: sisa,
+        statusKetersediaan: computeStatus(sisa, stokMin)
+      };
+      const idx = state.masterBarang.findIndex((m) => m.kodeBarang.toLowerCase() === kode.toLowerCase());
+      if (idx >= 0) state.masterBarang[idx] = { ...state.masterBarang[idx], ...normalized, no: idx + 1 };
+      else state.masterBarang.push(normalized);
+      return normalized;
+    }
+
+    function parseBulkLines(text) {
+      return text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const sep = line.includes('|') ? '|' : (line.includes('\t') ? '\t' : ',');
+        const cols = line.split(sep).map((c) => c.trim());
+        const [kodeBarang, namaBarang, spesifikasi, kategori, satuan, hargaSatuan, lokasi, stokMinimal, sisaStok] = cols;
+        return {
+          kodeBarang: kodeBarang || '',
+          namaBarang: namaBarang || kodeBarang || '',
+          spesifikasi: spesifikasi || '-',
+          kategori: kategori || 'Lainnya',
+          satuan: satuan || 'Pcs',
+          hargaSatuan: Number(hargaSatuan || 0),
+          lokasi: lokasi || '-',
+          stokMinimal: Number(stokMinimal || 0),
+          sisaStok: Number(sisaStok || 0)
+        };
+      }).filter((x) => x.kodeBarang);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('m-tanggal').value = new Date().toISOString().slice(0, 10);
 
@@ -1235,6 +1365,87 @@
 
       document.getElementById('btn-reload').addEventListener('click', syncData);
 
+      // Modal Tambah Barang (Single & Bulk)
+      const addModal = document.getElementById('add-barang-modal');
+      document.getElementById('btn-open-add-barang').addEventListener('click', () => addModal.classList.add('open'));
+      document.getElementById('btn-close-add-barang').addEventListener('click', () => addModal.classList.remove('open'));
+      addModal.addEventListener('click', (e) => { if (e.target === addModal) addModal.classList.remove('open'); });
+
+      const tabSingle = document.getElementById('tab-mode-single');
+      const tabBulk = document.getElementById('tab-mode-bulk');
+      const formSingle = document.getElementById('form-add-single');
+      const formBulk = document.getElementById('form-add-bulk');
+      tabSingle.addEventListener('click', () => {
+        tabSingle.classList.add('active'); tabBulk.classList.remove('active');
+        formSingle.classList.remove('hidden'); formBulk.classList.add('hidden');
+      });
+      tabBulk.addEventListener('click', () => {
+        tabBulk.classList.add('active'); tabSingle.classList.remove('active');
+        formBulk.classList.remove('hidden'); formSingle.classList.add('hidden');
+      });
+
+      function readSingleForm() {
+        return {
+          kodeBarang: document.getElementById('b-kode').value.trim(),
+          namaBarang: document.getElementById('b-nama').value.trim(),
+          spesifikasi: document.getElementById('b-spek').value.trim() || '-',
+          kategori: document.getElementById('b-kategori').value.trim() || 'Lainnya',
+          satuan: document.getElementById('b-satuan').value.trim() || 'Pcs',
+          hargaSatuan: Number(document.getElementById('b-harga').value || 0),
+          lokasi: document.getElementById('b-lokasi').value.trim() || '-',
+          stokMinimal: Number(document.getElementById('b-min').value || 0),
+          sisaStok: Number(document.getElementById('b-stok').value || 0)
+        };
+      }
+
+      formSingle.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const item = readSingleForm();
+        const saved = upsertMasterItem(item);
+        if (!saved) return;
+        await postPayload({ action: 'upsertMasterBarang', items: [saved] });
+        document.getElementById('add-single-msg').textContent = `Barang ${saved.kodeBarang} tersimpan ke Master Barang.`;
+        formSingle.reset();
+        renderAll();
+      });
+
+      document.getElementById('btn-single-to-cart').addEventListener('click', async () => {
+        const item = readSingleForm();
+        const saved = upsertMasterItem(item);
+        if (!saved) return;
+        await postPayload({ action: 'upsertMasterBarang', items: [saved] });
+        renderAll();
+        addToCart(saved.kodeBarang, saved.sisaStok);
+        addModal.classList.remove('open');
+        drawer.classList.add('open');
+      });
+
+      document.getElementById('btn-insert-bulk-sample').addEventListener('click', () => {
+        document.getElementById('bulk-input').value = [
+          'KBR-031 | Sapu Lidi | Gagang Kayu | Alat & Bahan Kebersihan | Pcs | 15000 | Rak A-04 | 5 | 20',
+          'ELK-020 | Stop Kontak 4 Lubang | SNI 10A | Peralatan Listrik | Pcs | 35000 | Rak C-02 | 4 | 12',
+          'DLL-015 | Sarung Tangan Karet | Size L | Peralatan Lainnya | Pasang | 14000 | Rak B-02 | 6 | 24'
+        ].join('\n');
+      });
+      document.getElementById('btn-clear-bulk').addEventListener('click', () => {
+        document.getElementById('bulk-input').value = '';
+        document.getElementById('add-bulk-msg').textContent = '';
+      });
+
+      document.getElementById('btn-submit-bulk').addEventListener('click', async () => {
+        const rawText = document.getElementById('bulk-input').value;
+        const parsed = parseBulkLines(rawText);
+        if (!parsed.length) {
+          document.getElementById('add-bulk-msg').textContent = 'Masukkan minimal 1 baris barang yang valid.';
+          return;
+        }
+        const savedList = parsed.map(upsertMasterItem).filter(Boolean);
+        await postPayload({ action: 'upsertMasterBarang', items: savedList });
+        document.getElementById('add-bulk-msg').textContent = `${savedList.length} barang berhasil ditambahkan ke Master Barang.`;
+        renderAll();
+      });
+
+      // Drawer Keranjang
       const drawer = document.getElementById('cart-drawer');
       ['btn-open-cart', 'btn-open-cart-m', 'btn-open-cart-hero', 'btn-open-cart-form', 'btn-open-cart-master'].forEach((id) => {
         const el = document.getElementById(id);
@@ -1252,18 +1463,9 @@
         const dec = e.target.closest('[data-cart-dec]');
         const inc = e.target.closest('[data-cart-inc]');
         const del = e.target.closest('[data-cart-del]');
-        if (dec) {
-          const i = Number(dec.dataset.cartDec);
-          cart[i].stokFisik = Math.max(0, Number(cart[i].stokFisik) - 1);
-          renderCart();
-        } else if (inc) {
-          const i = Number(inc.dataset.cartInc);
-          cart[i].stokFisik = Number(cart[i].stokFisik) + 1;
-          renderCart();
-        } else if (del) {
-          cart.splice(Number(del.dataset.cartDel), 1);
-          renderCart();
-        }
+        if (dec) { const i = Number(dec.dataset.cartDec); cart[i].stokFisik = Math.max(0, Number(cart[i].stokFisik) - 1); renderCart(); }
+        else if (inc) { const i = Number(inc.dataset.cartInc); cart[i].stokFisik = Number(cart[i].stokFisik) + 1; renderCart(); }
+        else if (del) { cart.splice(Number(del.dataset.cartDel), 1); renderCart(); }
       });
 
       document.getElementById('cart-items').addEventListener('input', (e) => {
@@ -1284,26 +1486,17 @@
           const akhir = Number(c.saldoAwal) + Number(c.masuk) - Number(c.keluar);
           const selisih = Number(c.stokFisik) - akhir;
           const payload = {
-            action: 'appendMutasi',
-            tanggalOpname: tgl,
-            kodeBarang: c.kodeBarang,
-            namaBarang: c.namaBarang,
-            kategori: c.kategori,
-            satuan: c.satuan,
-            hargaSatuan: c.hargaSatuan,
-            saldoAwal: c.saldoAwal,
-            masuk: c.masuk,
-            keluar: c.keluar,
-            stokFisik: c.stokFisik,
-            kondisi: 'Baik',
-            statusPemeriksaan: selisih === 0 ? 'Sesuai' : 'Selisih',
-            petugas,
-            keterangan: bast,
-            linkFoto: ''
+            action: 'appendMutasi', tanggalOpname: tgl, kodeBarang: c.kodeBarang, namaBarang: c.namaBarang,
+            kategori: c.kategori, satuan: c.satuan, hargaSatuan: c.hargaSatuan, saldoAwal: c.saldoAwal,
+            masuk: c.masuk, keluar: c.keluar, stokFisik: c.stokFisik, kondisi: 'Baik',
+            statusPemeriksaan: selisih === 0 ? 'Sesuai' : 'Selisih', petugas, keterangan: bast, linkFoto: ''
           };
           state.mutasiHarian.unshift({ no: state.mutasiHarian.length + 1, ...payload, saldoAkhirSistem: akhir, selisihQty: selisih, nilaiSelisih: selisih * c.hargaSatuan });
           const master = state.masterBarang.find((m) => m.kodeBarang === c.kodeBarang);
-          if (master) master.sisaStok = Number(c.stokFisik);
+          if (master) {
+            master.sisaStok = Number(c.stokFisik);
+            master.statusKetersediaan = computeStatus(master.sisaStok, master.stokMinimal);
+          }
           await postPayload(payload);
         }
 
@@ -1358,7 +1551,10 @@
         const selisih = payload.stokFisik - akhir;
         state.mutasiHarian.unshift({ no: state.mutasiHarian.length + 1, ...payload, saldoAkhirSistem: akhir, selisihQty: selisih, nilaiSelisih: selisih * payload.hargaSatuan });
         const master = state.masterBarang.find((m) => m.kodeBarang === payload.kodeBarang);
-        if (master) master.sisaStok = payload.stokFisik;
+        if (master) {
+          master.sisaStok = payload.stokFisik;
+          master.statusKetersediaan = computeStatus(master.sisaStok, master.stokMinimal);
+        }
         state.rekapBulanan = buildRekap(state.masterBarang, state.mutasiHarian);
         await postPayload(payload);
         document.getElementById('mutasi-msg').textContent = 'Mutasi terkirim & disinkronkan.';
@@ -1367,33 +1563,20 @@
 
       document.addEventListener('click', (e) => {
         const addBtn = e.target.closest('[data-add-cart]');
-        if (addBtn) {
-          addToCart(addBtn.dataset.addCart);
-          drawer.classList.add('open');
-          return;
-        }
+        if (addBtn) { addToCart(addBtn.dataset.addCart); drawer.classList.add('open'); return; }
         const pBtn = e.target.closest('.crm-petugas-btn');
         if (pBtn) {
           const inp = document.getElementById('c-petugas');
           inp.value = inp.value === pBtn.dataset.petugas ? '' : pBtn.dataset.petugas;
-          setActiveView('cari-mutasi');
-          renderMutasiTables();
-          return;
+          setActiveView('cari-mutasi'); renderMutasiTables(); return;
         }
         const bar = e.target.closest('.bar-row');
         if (bar) {
           bar.parentElement.querySelectorAll('.bar-picked').forEach((r) => r.classList.remove('bar-picked'));
           bar.classList.add('bar-picked');
           const val = decodeURIComponent(bar.dataset.value || '');
-          if (bar.dataset.type === 'kategori') {
-            const s = document.getElementById('filter-kategori');
-            s.value = s.value === val ? '' : val;
-            renderMasterTables();
-          } else {
-            const inp = document.getElementById('search-input');
-            inp.value = inp.value === val ? '' : val;
-            renderMasterTables();
-          }
+          if (bar.dataset.type === 'kategori') { const s = document.getElementById('filter-kategori'); s.value = s.value === val ? '' : val; renderMasterTables(); }
+          else { const inp = document.getElementById('search-input'); inp.value = inp.value === val ? '' : val; renderMasterTables(); }
           return;
         }
         const tr = e.target.closest('tbody tr');
