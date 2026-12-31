@@ -3,44 +3,36 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Stock Opname 2027 — Forest Cream</title>
+  <title>Stock Opname 2027</title>
   <style>
-    :root {
-      --bg: #eef4ef; --card: #fbfaf5; --ink: #1e3128; --muted: #5a6f64;
-      --accent: #2f6f55; --accent-dark: #214e3c; --border: #d7e2da; --danger: #b91c1c;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; }
-    .wrap { max-width: 1160px; margin: 0 auto; }
-    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; }
-    .bar h1 { font-size: 18px; margin: 0; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    button, input, select { font: inherit; }
-    .btn { background: var(--accent); color: #fff; border: 0; border-radius: 9px; padding: 8px 13px; cursor: pointer; font-weight: 600; font-size: 13px; }
-    .btn:hover { background: var(--accent-dark); }
-    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--border); }
-    .btn.active { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
-    .status { font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #e3efe8; color: var(--accent-dark); margin-bottom: 14px; }
-    .status.err { background: #fee2e2; color: var(--danger); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
-    .card .lbl { font-size: 12px; color: var(--muted); }
-    .card .val { font-size: 26px; font-weight: 700; margin-top: 4px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
-    input, select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
-    th { font-size: 12px; color: var(--muted); }
-    .hide { display: none; }
-    .scroll { overflow-x: auto; }
+    :root { --bg:#eef4ef; --card:#fbfaf5; --ink:#1e3128; --muted:#5a6f64; --accent:#2f6f55; --border:#d7e2da; --danger:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); padding:16px; }
+    .wrap { max-width:1140px; margin:0 auto; }
+    .bar,.card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:12px; }
+    .bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
+    .bar h1 { margin:0; font-size:18px; }
+    .btn { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 12px; cursor:pointer; font-weight:600; font-size:13px; }
+    .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--border); }
+    .btn.active { background:#1f4b39; color:#fff; border-color:#1f4b39; }
+    .status { font-size:12px; font-weight:600; padding:8px 12px; border-radius:8px; background:#e3efe8; color:#1f4b39; margin-bottom:12px; }
+    .status.err { background:#fee2e2; color:var(--danger); }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:12px; }
+    .val { font-size:24px; font-weight:700; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); font-weight:600; }
+    input,select { padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; font-size:13px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { border-bottom:1px solid var(--border); padding:8px; text-align:left; }
+    .scroll { overflow-x:auto; }
+    .hide { display:none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="bar">
-      <h1>Stock Opname 2027 — Forest Cream</h1>
-      <div class="tabs">
+      <h1>Stock Opname 2027</h1>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
         <button class="btn ghost active" data-tab="dash">Dashboard</button>
         <button class="btn ghost" data-tab="master">Master Barang</button>
         <button class="btn ghost" data-tab="mutasi">Mutasi Harian</button>
@@ -49,271 +41,169 @@
       </div>
     </div>
 
-    <div id="status" class="status">Siap memuat data dari Google Apps Script...</div>
+    <div id="status" class="status">Menyiapkan koneksi...</div>
 
     <section id="tab-dash">
-      <div class="grid">
-        <div class="card"><div class="lbl">Total Barang</div><div class="val" id="kpi-total-barang">0</div></div>
-        <div class="card"><div class="lbl">Total Stok</div><div class="val" id="kpi-total-stok">0</div></div>
-        <div class="card"><div class="lbl">Perlu Restock / Habis</div><div class="val" id="kpi-restock">0</div></div>
-        <div class="card"><div class="lbl">Log Mutasi Harian</div><div class="val" id="kpi-log">0</div></div>
-      </div>
-      <div class="card">
-        <div class="lbl" style="margin-bottom:8px;">Stok per Kategori</div>
-        <div id="stok-per-kategori"></div>
+      <div class="kpis">
+        <div class="card"><div>Total Barang</div><div class="val" id="k-barang">0</div></div>
+        <div class="card"><div>Total Stok</div><div class="val" id="k-stok">0</div></div>
+        <div class="card"><div>Perlu Restock</div><div class="val" id="k-restock">0</div></div>
+        <div class="card"><div>Log Mutasi</div><div class="val" id="k-log">0</div></div>
       </div>
     </section>
 
     <section id="tab-master" class="hide">
-      <div class="card" style="margin-bottom:14px;">
-        <h3 style="margin:0 0 10px;font-size:15px;">Tambah Master Barang</h3>
-        <form id="form-master" class="form-grid">
-          <label>Kode Barang *<input name="kodeBarang" required placeholder="BRG-001" /></label>
-          <label>Nama Barang *<input name="namaBarang" required placeholder="Nama barang" /></label>
-          <label>Spesifikasi<input name="spesifikasi" placeholder="Ukuran/Merk" /></label>
-          <label>Kategori<input name="kategori" placeholder="Alat & Bahan Kebersihan" /></label>
-          <label>Satuan<input name="satuan" placeholder="Pcs / Unit" /></label>
-          <label>Harga Satuan<input name="hargaSatuan" type="number" min="0" value="0" /></label>
-          <label>Lokasi<input name="lokasi" placeholder="Gudang A" /></label>
-          <label>Stok Minimal<input name="stokMinimal" type="number" min="0" value="0" /></label>
-          <div style="grid-column:1/-1;"><button class="btn" type="submit">Simpan ke Master Barang</button></div>
-        </form>
-      </div>
-      <div class="card scroll">
-        <table>
-          <thead><tr><th>No</th><th>Kode</th><th>Nama</th><th>Kategori</th><th>Satuan</th><th>Min</th><th>Sisa Stok</th><th>Status</th></tr></thead>
-          <tbody id="tbody-master"></tbody>
-        </table>
-      </div>
+      <form id="form-master" class="card grid">
+        <label>Kode Barang *<input name="kodeBarang" required /></label>
+        <label>Nama Barang *<input name="namaBarang" required /></label>
+        <label>Spesifikasi<input name="spesifikasi" value="-" /></label>
+        <label>Kategori<input name="kategori" value="Lainnya" /></label>
+        <label>Satuan<input name="satuan" value="Pcs" /></label>
+        <label>Harga Satuan<input name="hargaSatuan" type="number" min="0" value="0" /></label>
+        <label>Lokasi<input name="lokasi" /></label>
+        <label>Stok Minimal<input name="stokMinimal" type="number" min="0" value="0" /></label>
+        <div style="grid-column:1/-1;"><button class="btn" type="submit">Simpan Master</button></div>
+      </form>
+      <div class="card scroll"><table><thead><tr><th>No</th><th>Kode</th><th>Nama</th><th>Kategori</th><th>Satuan</th><th>Sisa Stok</th></tr></thead><tbody id="tb-master"></tbody></table></div>
     </section>
 
     <section id="tab-mutasi" class="hide">
-      <div class="card" style="margin-bottom:14px;">
-        <h3 style="margin:0 0 10px;font-size:15px;">Input Mutasi Harian</h3>
-        <form id="form-mutasi" class="form-grid">
-          <label>Kode Barang *<select id="mutasi-kode" name="kodeBarang" required></select></label>
-          <label>Tanggal Opname *<input id="mutasi-tgl" name="tanggalOpname" type="date" required /></label>
-          <label>Saldo Awal<input id="mutasi-awal" name="saldoAwal" type="number" min="0" value="0" /></label>
-          <label>Masuk<input name="masuk" type="number" min="0" value="0" /></label>
-          <label>Keluar<input name="keluar" type="number" min="0" value="0" /></label>
-          <label>Stok Fisik *<input name="stokFisik" type="number" min="0" required value="0" /></label>
-          <label>Kondisi
-            <select name="kondisi">
-              <option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option><option>Kadaluarsa</option><option>Hilang</option>
-            </select>
-          </label>
-          <label>Status Pemeriksaan
-            <select name="statusPemeriksaan">
-              <option>Sesuai</option><option>Sudah Diperiksa</option><option>Belum Diperiksa</option><option>Perlu Verifikasi</option><option>Selisih</option>
-            </select>
-          </label>
-          <label>Petugas *<input name="petugas" required placeholder="Nama petugas" /></label>
-          <label>Keterangan<input name="keterangan" placeholder="No. BAST / catatan" /></label>
-          <label>Link Foto<input name="linkFoto" placeholder="https://..." /></label>
-          <div style="grid-column:1/-1;"><button class="btn" type="submit">Kirim Mutasi ke Spreadsheet</button></div>
-        </form>
-      </div>
-      <div class="card scroll">
-        <table>
-          <thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Nama</th><th>Awal</th><th>Masuk</th><th>Keluar</th><th>Fisik</th><th>Selisih</th><th>Petugas</th></tr></thead>
-          <tbody id="tbody-mutasi"></tbody>
-        </table>
-      </div>
+      <form id="form-mutasi" class="card grid">
+        <label>Kode Barang *<select id="m-kode" name="kodeBarang" required></select></label>
+        <label>Tanggal *<input id="m-tgl" name="tanggalOpname" type="date" required /></label>
+        <label>Saldo Awal<input id="m-awal" name="saldoAwal" type="number" min="0" value="0" /></label>
+        <label>Masuk<input name="masuk" type="number" min="0" value="0" /></label>
+        <label>Keluar<input name="keluar" type="number" min="0" value="0" /></label>
+        <label>Stok Fisik *<input name="stokFisik" type="number" min="0" required value="0" /></label>
+        <label>Kondisi<select name="kondisi"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option><option>Kadaluarsa</option><option>Hilang</option></select></label>
+        <label>Status<select name="statusPemeriksaan"><option>Sesuai</option><option>Sudah Diperiksa</option><option>Belum Diperiksa</option><option>Perlu Verifikasi</option><option>Selisih</option></select></label>
+        <label>Petugas *<input name="petugas" required /></label>
+        <label>Keterangan<input name="keterangan" /></label>
+        <label>Link Foto<input name="linkFoto" /></label>
+        <div style="grid-column:1/-1;"><button class="btn" type="submit">Kirim Mutasi</button></div>
+      </form>
+      <div class="card scroll"><table><thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Nama</th><th>Awal</th><th>Masuk</th><th>Keluar</th><th>Fisik</th><th>Petugas</th></tr></thead><tbody id="tb-mutasi"></tbody></table></div>
     </section>
 
     <section id="tab-rekap" class="hide">
-      <div class="card scroll">
-        <table>
-          <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Masuk</th><th>Keluar</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Status</th></tr></thead>
-          <tbody id="tbody-rekap"></tbody>
-        </table>
-      </div>
+      <div class="card scroll"><table><thead><tr><th>Kode</th><th>Nama</th><th>Masuk</th><th>Keluar</th><th>Sistem</th><th>Fisik</th><th>Selisih</th></tr></thead><tbody id="tb-rekap"></tbody></table></div>
     </section>
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxyZPhSO_W3fLa7LA_VoRy_TSKZfcBBR5vm44_DhJmH2vRf82yOFFI63ajU_b11Ml90/exec';
-    const FALLBACK_JSON_URL = './data/stock-opname.json';
-
+    const APPS_SCRIPT_URL = 'GANTI_DENGAN_URL_EXEC_BARU';
     const statusEl = document.getElementById('status');
     let state = { masterBarang: [], mutasiHarian: [], rekapBulanan: [], kpi: {} };
 
-    function setStatus(msg, isErr = false) {
+    function setStatus(msg, err = false) {
       statusEl.textContent = msg;
-      statusEl.className = isErr ? 'status err' : 'status';
+      statusEl.className = err ? 'status err' : 'status';
     }
 
-    function loadJsonp(url, timeoutMs = 15000) {
+    function jsonp(url) {
       return new Promise((resolve, reject) => {
-        const cb = '__soCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
-        const sep = url.includes('?') ? '&' : '?';
+        const cb = '__cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
         const s = document.createElement('script');
-        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout memuat Apps Script')); }, timeoutMs);
-        function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
-        window[cb] = (data) => { cleanup(); resolve(data); };
-        s.onerror = () => { cleanup(); reject(new Error('Gagal memuat JSONP dari Apps Script')); };
-        s.src = `${url}${sep}action=all&callback=${cb}&_t=${Date.now()}`;
+        const t = setTimeout(() => { cleanup(); reject(new Error('Timeout GET')); }, 15000);
+        function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
+        window[cb] = (d) => { cleanup(); resolve(d); };
+        s.onerror = () => { cleanup(); reject(new Error('Gagal JSONP')); };
+        s.src = `${url}${url.includes('?') ? '&' : '?'}action=all&callback=${cb}&_t=${Date.now()}`;
         document.body.appendChild(s);
       });
     }
 
-    async function loadData(force = false) {
-      setStatus(force ? 'Menyinkronkan ulang ke Google Sheets...' : 'Memuat data dari Google Sheets...');
-      try {
-        const data = await loadJsonp(APPS_SCRIPT_URL);
-        if (!data || data.ok === false) throw new Error(data?.error || 'Respons Apps Script tidak valid');
-        state = data;
-        render();
-        setStatus(`Sinkron LIVE: ${new Date().toLocaleString('id-ID')} | Sumber: ${data.source || 'Spreadsheet'}`);
-      } catch (err) {
-        try {
-          const res = await fetch(`${FALLBACK_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
-          state = await res.json();
-          render();
-          setStatus(`Gagal ke Apps Script (${err.message}). Menampilkan fallback JSON lokal.`, true);
-        } catch (fbErr) {
-          setStatus(`Gagal load live & fallback: ${err.message}`, true);
-        }
-      }
-    }
-
-    async function postAction(payload) {
+    async function postJson(payload) {
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
       const text = await res.text();
-      let json;
-      try {
-        json = JSON.parse(text);
-      } catch {
-        throw new Error(`Respons POST bukan JSON (HTTP ${res.status}). Cek deployment Anyone & New version.`);
-      }
-      if (!res.ok || json.ok === false) {
-        throw new Error(json.error || `HTTP ${res.status}`);
-      }
-      return json;
-    }
-
-    function formatDateShort(val) {
-      if (!val) return '-';
-      const s = String(val);
-      return s.includes('T') ? s.slice(0, 10) : s;
-    }
-
-    function syncMutasiDefaults() {
-      const kode = document.getElementById('mutasi-kode').value;
-      const item = (state.masterBarang || []).find(m => m.kodeBarang === kode);
-      if (item) {
-        document.getElementById('mutasi-awal').value = Number(item.sisaStok || 0);
-      }
+      let data;
+      try { data = JSON.parse(text); } catch { throw new Error('Respons POST bukan JSON'); }
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
     }
 
     function render() {
-      const master = state.masterBarang || [];
-      const mutasi = state.mutasiHarian || [];
-      const rekap = state.rekapBulanan || [];
-      const totalStok = master.reduce((a, m) => a + Number(m.sisaStok || 0), 0);
-      const restock = master.filter(m => Number(m.sisaStok || 0) <= Number(m.stokMinimal || 0)).length;
+      const m = state.masterBarang || [];
+      const h = state.mutasiHarian || [];
+      const r = state.rekapBulanan || [];
+      document.getElementById('k-barang').textContent = state.kpi?.totalBarang ?? m.length;
+      document.getElementById('k-stok').textContent = state.kpi?.totalStok ?? 0;
+      document.getElementById('k-restock').textContent = state.kpi?.perluRestock ?? 0;
+      document.getElementById('k-log').textContent = h.length;
 
-      document.getElementById('kpi-total-barang').textContent = state.kpi?.totalBarang ?? master.length;
-      document.getElementById('kpi-total-stok').textContent = Number(state.kpi?.totalStok ?? totalStok).toLocaleString('id-ID');
-      document.getElementById('kpi-restock').textContent = state.kpi?.perluRestock ?? restock;
-      document.getElementById('kpi-log').textContent = mutasi.length;
+      document.getElementById('tb-master').innerHTML = m.map((x, i) => `<tr><td>${i+1}</td><td>${x.kodeBarang}</td><td>${x.namaBarang}</td><td>${x.kategori}</td><td>${x.satuan}</td><td>${x.sisaStok}</td></tr>`).join('');
+      document.getElementById('tb-mutasi').innerHTML = h.map((x, i) => `<tr><td>${i+1}</td><td>${String(x.tanggalOpname||'').slice(0,10)}</td><td>${x.kodeBarang}</td><td>${x.namaBarang}</td><td>${x.saldoAwal}</td><td>${x.masuk}</td><td>${x.keluar}</td><td>${x.stokFisik}</td><td>${x.petugas}</td></tr>`).join('');
+      document.getElementById('tb-rekap').innerHTML = r.map(x => `<tr><td>${x.kodeBarang}</td><td>${x.namaBarang}</td><td>${x.totalMasuk}</td><td>${x.totalKeluar}</td><td>${x.stokSistemTerakhir}</td><td>${x.stokFisikTerakhir}</td><td>${x.totalSelisihQty}</td></tr>`).join('');
 
-      const katObj = state.kpi?.stokPerKategori;
-      const katEntries = (katObj && Object.keys(katObj).length)
-        ? Object.entries(katObj)
-        : Object.entries(master.reduce((acc, m) => {
-            const k = m.kategori || 'Lainnya';
-            acc[k] = (acc[k] || 0) + Number(m.sisaStok || 0);
-            return acc;
-          }, {}));
-
-      document.getElementById('stok-per-kategori').innerHTML = katEntries
-        .map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${k}</span><strong>${Number(v).toLocaleString('id-ID')}</strong></div>`)
-        .join('') || '<div style="font-size:13px;color:var(--muted);">Belum ada data</div>';
-
-      document.getElementById('tbody-master').innerHTML = master.map((m, i) => `
-        <tr>
-          <td>${i + 1}</td><td>${m.kodeBarang}</td><td>${m.namaBarang}</td><td>${m.kategori || '-'}</td>
-          <td>${m.satuan || '-'}</td><td>${m.stokMinimal ?? 0}</td><td><strong>${m.sisaStok ?? 0}</strong></td><td>${m.statusKetersediaan || '-'}</td>
-        </tr>`).join('');
-
-      document.getElementById('tbody-mutasi').innerHTML = mutasi.map((d, i) => `
-        <tr>
-          <td>${i + 1}</td><td>${formatDateShort(d.tanggalOpname)}</td><td>${d.kodeBarang}</td><td>${d.namaBarang || '-'}</td>
-          <td>${d.saldoAwal ?? 0}</td><td>${d.masuk ?? 0}</td><td>${d.keluar ?? 0}</td><td>${d.stokFisik ?? 0}</td>
-          <td>${d.selisihQty ?? 0}</td><td>${d.petugas || '-'}</td>
-        </tr>`).join('');
-
-      document.getElementById('tbody-rekap').innerHTML = rekap.map(r => `
-        <tr>
-          <td>${r.kodeBarang}</td><td>${r.namaBarang}</td><td>${r.kategori || '-'}</td>
-          <td>${r.totalMasuk ?? 0}</td><td>${r.totalKeluar ?? 0}</td><td>${r.stokSistemTerakhir ?? 0}</td>
-          <td>${r.stokFisikTerakhir ?? 0}</td><td>${r.totalSelisihQty ?? 0}</td><td>${r.statusAkhir || r.statusKetersediaan || '-'}</td>
-        </tr>`).join('');
-
-      const sel = document.getElementById('mutasi-kode');
+      const sel = document.getElementById('m-kode');
       const prev = sel.value;
-      sel.innerHTML = master.map(m => `<option value="${m.kodeBarang}">${m.kodeBarang} — ${m.namaBarang}</option>`).join('');
-      if (prev && master.some(m => m.kodeBarang === prev)) sel.value = prev;
-      syncMutasiDefaults();
+      sel.innerHTML = m.map(x => `<option value="${x.kodeBarang}">${x.kodeBarang} — ${x.namaBarang}</option>`).join('');
+      if (prev && m.some(x => x.kodeBarang === prev)) sel.value = prev;
+      const item = m.find(x => x.kodeBarang === sel.value);
+      if (item) document.getElementById('m-awal').value = Number(item.sisaStok || 0);
     }
 
-    document.getElementById('mutasi-kode').addEventListener('change', syncMutasiDefaults);
+    async function loadData() {
+      setStatus('Memuat data LIVE...');
+      try {
+        const d = await jsonp(APPS_SCRIPT_URL);
+        if (!d || d.ok === false) throw new Error(d?.error || 'Respons GET tidak valid');
+        state = d;
+        render();
+        setStatus(`LIVE: ${d.source || 'Spreadsheet'} (${new Date().toLocaleTimeString('id-ID')})`);
+      } catch (e) {
+        setStatus(`Gagal load: ${e.message}`, true);
+      }
+    }
+
+    document.getElementById('m-kode').addEventListener('change', () => {
+      const item = (state.masterBarang || []).find(x => x.kodeBarang === document.getElementById('m-kode').value);
+      if (item) document.getElementById('m-awal').value = Number(item.sisaStok || 0);
+    });
 
     document.getElementById('form-master').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());
       payload.action = 'saveMaster';
       try {
-        setStatus('Menyimpan barang ke Master Barang...');
-        const res = await postAction(payload);
+        const r = await postJson(payload);
         e.target.reset();
-        await loadData(true);
-        setStatus(`Master Barang tersimpan (baris ${res.appendedRow ?? '-'}) — ${new Date().toLocaleTimeString('id-ID')}`);
-      } catch (err) {
-        setStatus(`Gagal simpan Master Barang: ${err.message}`, true);
-      }
+        await loadData();
+        setStatus(`Master tersimpan di baris ${r.appendedRow}`);
+      } catch (err) { setStatus(err.message, true); }
     });
 
     document.getElementById('form-mutasi').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());
-      const item = (state.masterBarang || []).find(m => m.kodeBarang === payload.kodeBarang);
+      const item = (state.masterBarang || []).find(x => x.kodeBarang === payload.kodeBarang);
       payload.action = 'appendMutasi';
       payload.namaBarang = item?.namaBarang || '';
       payload.kategori = item?.kategori || '';
       payload.satuan = item?.satuan || '';
       payload.hargaSatuan = Number(item?.hargaSatuan || 0);
       try {
-        setStatus('Mengirim mutasi ke Stock Opname Harian...');
-        const res = await postAction(payload);
+        const r = await postJson(payload);
         e.target.reset();
-        document.getElementById('mutasi-tgl').value = new Date().toISOString().slice(0, 10);
-        await loadData(true);
-        setStatus(`Mutasi tersimpan di sheet baris ${res.appendedRow ?? '-'} (No. ${res.no ?? '-'})`);
-      } catch (err) {
-        setStatus(`Gagal kirim mutasi: ${err.message}`, true);
-      }
+        document.getElementById('m-tgl').value = new Date().toISOString().slice(0, 10);
+        await loadData();
+        setStatus(`Mutasi tersimpan di baris ${r.appendedRow} (No. ${r.no})`);
+      } catch (err) { setStatus(err.message, true); }
     });
 
-    document.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        ['dash', 'master', 'mutasi', 'rekap'].forEach(t => {
-          document.getElementById('tab-' + t).classList.toggle('hide', t !== btn.dataset.tab);
-        });
-      });
-    });
-
-    document.getElementById('btn-reload').addEventListener('click', () => loadData(true));
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      ['dash','master','mutasi','rekap'].forEach(t => document.getElementById('tab-'+t).classList.toggle('hide', t !== b.dataset.tab));
+    }));
+    document.getElementById('btn-reload').addEventListener('click', loadData);
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('mutasi-tgl').value = new Date().toISOString().slice(0, 10);
-      loadData(false);
+      document.getElementById('m-tgl').value = new Date().toISOString().slice(0, 10);
+      loadData();
     });
   </script>
 </body>
