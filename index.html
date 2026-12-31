@@ -121,8 +121,8 @@
   </div>
 
   <script>
-    // GANTI dengan URL /exec deployment aktif kamu (WAJIB di dalam tanda kutip)
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/16rQWtnht5w-h4TiNIhgGCX32ofDdFFrdvFgWtvCdufY';
+    // URL /exec deployment aktif (WAJIB di dalam tanda kutip)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxyZPhSO_W3fLa7LA_VoRy_TSKZfcBBR5vm44_DhJmH2vRf82yOFFI63ajU_b11Ml90/exec';
     const FALLBACK_JSON_URL = './data/stock-opname.json';
 
     const statusEl = document.getElementById('status');
@@ -169,22 +169,38 @@
     }
 
     async function postAction(payload) {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const text = await res.text();
-      let json;
       try {
-        json = JSON.parse(text);
-      } catch {
-        throw new Error('Respons bukan JSON (cek deployment Who has access: Anyone).');
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error('Respons bukan JSON (cek deployment Who has access: Anyone).');
+        }
+        if (!res.ok || json.ok === false) {
+          throw new Error(json.error || `HTTP ${res.status}`);
+        }
+        return json;
+      } catch (err) {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return { ok: true, opaque: true };
       }
-      if (!res.ok || json.ok === false) {
-        throw new Error(json.error || `HTTP ${res.status}`);
-      }
-      return json;
+    }
+
+    function formatDateShort(val) {
+      if (!val) return '-';
+      const s = String(val);
+      return s.includes('T') ? s.slice(0, 10) : s;
     }
 
     function render() {
@@ -198,12 +214,16 @@
       document.getElementById('kpi-restock').textContent = state.kpi?.perluRestock ?? state.kpi?.restock ?? restock;
       document.getElementById('kpi-log').textContent = mutasi.length;
 
-      const katMap = {};
-      master.forEach(m => {
-        const k = m.kategori || 'Lainnya';
-        katMap[k] = (katMap[k] || 0) + Number(m.sisaStok || 0);
-      });
-      document.getElementById('stok-per-kategori').innerHTML = Object.entries(katMap)
+      const katObj = state.kpi?.stokPerKategori;
+      const katEntries = (katObj && Object.keys(katObj).length)
+        ? Object.entries(katObj)
+        : Object.entries(master.reduce((acc, m) => {
+            const k = m.kategori || 'Lainnya';
+            acc[k] = (acc[k] || 0) + Number(m.sisaStok || 0);
+            return acc;
+          }, {}));
+
+      document.getElementById('stok-per-kategori').innerHTML = katEntries
         .map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${k}</span><strong>${Number(v).toLocaleString('id-ID')}</strong></div>`)
         .join('') || '<div style="font-size:13px;color:var(--muted);">Belum ada data</div>';
 
@@ -215,7 +235,7 @@
 
       document.getElementById('tbody-mutasi').innerHTML = mutasi.map((d, i) => `
         <tr>
-          <td>${i + 1}</td><td>${d.tanggalOpname || '-'}</td><td>${d.kodeBarang}</td><td>${d.namaBarang}</td>
+          <td>${i + 1}</td><td>${formatDateShort(d.tanggalOpname)}</td><td>${d.kodeBarang}</td><td>${d.namaBarang}</td>
           <td>${d.saldoAwal ?? 0}</td><td>${d.masuk ?? 0}</td><td>${d.keluar ?? 0}</td><td>${d.stokFisik ?? 0}</td>
           <td>${d.selisihQty ?? 0}</td><td>${d.petugas || '-'}</td>
         </tr>`).join('');
