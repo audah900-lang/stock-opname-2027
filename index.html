@@ -1,745 +1,280 @@
-/**
- * STOCK OPNAME GUDANG PEMERINTAHAN 2027 - Backend Google Apps Script (Code.gs)
- * Mendukung GET JSON / JSONP (action=ping|all|master|dashboard|bootstrap)
- * Mendukung POST text/plain (action=saveMaster|appendMutasi|saveEntry|deleteEntry)
- */
-
-var CFG = {
-  SHEET_MASTER: 'Master Barang',
-  SHEET_DAILY: 'Stock Opname Harian',
-  SHEET_CALC: 'Calc_Data',
-  SHEET_REKAP: 'Rekap Bulanan',
-  FOLDER_NAME: 'Foto Stock Opname 2027',
-  DAILY_FIRST_ROW: 5,
-  DAILY_COLS: 19,
-  LOCK_WAIT_MS: 30000,
-  MAX_PHOTO_BYTES: 8 * 1024 * 1024,
-  DEFAULT_KONDISI: ['Baik', 'Rusak Ringan', 'Rusak Berat', 'Kadaluarsa', 'Hilang'],
-  DEFAULT_STATUS: ['Sudah Diperiksa', 'Belum Diperiksa', 'Perlu Verifikasi', 'Selisih']
-};
-
-function doGet(e) {
-  var p = (e && e.parameter) || {};
-  var callback = p.callback || '';
-
-  try {
-    if (p.action === 'ping') {
-      return jsonOrJsonp_({ ok: true, time: new Date().toISOString() }, callback);
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stock Opname 2027 — Forest Cream</title>
+  <style>
+    :root {
+      --bg: #eef4ef; --card: #fbfaf5; --ink: #1e3128; --muted: #5a6f64;
+      --accent: #2f6f55; --accent-dark: #214e3c; --border: #d7e2da; --danger: #b91c1c;
     }
-    if (p.action === 'bootstrap') {
-      return jsonOrJsonp_(apiBootstrap(), callback);
-    }
-    if (p.action === 'dashboard') {
-      return jsonOrJsonp_(getDashboard(), callback);
-    }
-    if (p.action === 'master') {
-      return jsonOrJsonp_(masterWithStock_(), callback);
-    }
-    if (p.action === 'all') {
-      var master = masterWithStock_();
-      var daily = readDaily_(mapBy_(master, 'kode'));
-      var dash = getDashboard();
-      var rekap = getRekap(p.period || '');
-      return jsonOrJsonp_({
-        ok: true,
-        syncedAt: new Date().toISOString(),
-        source: ss_().getName(),
-        kpi: dash.kpi,
-        dashboard: dash,
-        masterBarang: master.map(function (m) {
-          return {
-            no: m.no,
-            kodeBarang: m.kode,
-            namaBarang: m.nama,
-            spesifikasi: m.spek,
-            kategori: m.kategori,
-            satuan: m.satuan,
-            hargaSatuan: m.harga,
-            lokasi: m.lokasi,
-            stokMinimal: m.min,
-            sisaStok: m.stok,
-            statusKetersediaan: m.status
-          };
-        }),
-        mutasiHarian: daily.map(function (d) {
-          return {
-            row: d.row,
-            no: d.no,
-            tanggalOpname: d.tanggal,
-            kodeBarang: d.kode,
-            namaBarang: d.nama,
-            kategori: d.kategori,
-            satuan: d.satuan,
-            hargaSatuan: d.harga,
-            saldoAwal: d.awal,
-            masuk: d.masuk,
-            keluar: d.keluar,
-            saldoAkhirSistem: d.akhir,
-            stokFisik: d.fisik,
-            selisihQty: d.selisih,
-            nilaiSelisih: d.nilai,
-            kondisi: d.kondisi,
-            statusPemeriksaan: d.status,
-            petugas: d.petugas,
-            keterangan: d.ket,
-            linkFoto: d.foto
-          };
-        }),
-        rekapBulanan: rekap.items.map(function (r) {
-          return {
-            kodeBarang: r.kode,
-            namaBarang: r.nama,
-            kategori: r.kategori,
-            satuan: r.satuan,
-            totalMasuk: r.masuk,
-            totalKeluar: r.keluar,
-            stokSistemTerakhir: r.akhir,
-            stokFisikTerakhir: r.fisik,
-            totalSelisihQty: r.selisih,
-            totalNilaiSelisih: r.nilai,
-            statusAkhir: r.status,
-            sisaStokTerkini: r.fisik
-          };
-        })
-      }, callback);
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; }
+    .bar h1 { font-size: 18px; margin: 0; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    button, input, select { font: inherit; }
+    .btn { background: var(--accent); color: #fff; border: 0; border-radius: 9px; padding: 8px 13px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .btn:hover { background: var(--accent-dark); }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+    .btn.active { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+    .status { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #e3efe8; color: var(--accent-dark); margin-bottom: 14px; }
+    .status.err { background: #fee2e2; color: var(--danger); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .card .lbl { font-size: 12px; color: var(--muted); }
+    .card .val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    input, select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { font-size: 12px; color: var(--muted); }
+    .hide { display: none; }
+    .scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <h1>Stock Opname 2027 — Forest Cream</h1>
+      <div class="tabs">
+        <button class="btn ghost active" data-tab="dash">Dashboard</button>
+        <button class="btn ghost" data-tab="master">Master Barang</button>
+        <button class="btn ghost" data-tab="mutasi">Mutasi Harian</button>
+        <button class="btn" id="btn-reload" type="button">Muat Ulang</button>
+      </div>
+    </div>
+
+    <div id="status" class="status">Siap memuat data dari Google Apps Script...</div>
+
+    <section id="tab-dash">
+      <div class="grid">
+        <div class="card"><div class="lbl">Total Barang</div><div class="val" id="kpi-total-barang">0</div></div>
+        <div class="card"><div class="lbl">Total Stok</div><div class="val" id="kpi-total-stok">0</div></div>
+        <div class="card"><div class="lbl">Perlu Restock / Habis</div><div class="val" id="kpi-restock">0</div></div>
+        <div class="card"><div class="lbl">Log Mutasi Harian</div><div class="val" id="kpi-log">0</div></div>
+      </div>
+      <div class="card">
+        <div class="lbl" style="margin-bottom:8px;">Stok per Kategori</div>
+        <div id="stok-per-kategori"></div>
+      </div>
+    </section>
+
+    <section id="tab-master" class="hide">
+      <div class="card" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 10px;font-size:15px;">Tambah Master Barang</h3>
+        <form id="form-master" class="form-grid">
+          <label>Kode Barang *<input name="kodeBarang" required placeholder="BRG-001" /></label>
+          <label>Nama Barang *<input name="namaBarang" required placeholder="Nama barang" /></label>
+          <label>Spesifikasi<input name="spesifikasi" placeholder="Ukuran/Merk" /></label>
+          <label>Kategori<input name="kategori" placeholder="Alat & Bahan Kebersihan" /></label>
+          <label>Satuan<input name="satuan" placeholder="Pcs / Unit" /></label>
+          <label>Harga Satuan<input name="hargaSatuan" type="number" min="0" value="0" /></label>
+          <label>Lokasi<input name="lokasi" placeholder="Gudang A" /></label>
+          <label>Stok Minimal<input name="stokMinimal" type="number" min="0" value="0" /></label>
+          <div style="grid-column:1/-1;"><button class="btn" type="submit">Simpan ke Master Barang</button></div>
+        </form>
+      </div>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>No</th><th>Kode</th><th>Nama</th><th>Kategori</th><th>Satuan</th><th>Min</th><th>Sisa Stok</th><th>Status</th></tr></thead>
+          <tbody id="tbody-master"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-mutasi" class="hide">
+      <div class="card" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 10px;font-size:15px;">Input Mutasi Harian</h3>
+        <form id="form-mutasi" class="form-grid">
+          <label>Kode Barang *<select id="mutasi-kode" name="kodeBarang" required></select></label>
+          <label>Tanggal Opname *<input id="mutasi-tgl" name="tanggalOpname" type="date" required /></label>
+          <label>Saldo Awal<input id="mutasi-awal" name="saldoAwal" type="number" min="0" value="0" /></label>
+          <label>Masuk<input name="masuk" type="number" min="0" value="0" /></label>
+          <label>Keluar<input name="keluar" type="number" min="0" value="0" /></label>
+          <label>Stok Fisik *<input name="stokFisik" type="number" min="0" required value="0" /></label>
+          <label>Kondisi
+            <select name="kondisi">
+              <option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option><option>Kadaluarsa</option><option>Hilang</option>
+            </select>
+          </label>
+          <label>Status
+            <select name="statusPemeriksaan">
+              <option>Sudah Diperiksa</option><option>Belum Diperiksa</option><option>Perlu Verifikasi</option><option>Selisih</option>
+            </select>
+          </label>
+          <label>Petugas *<input name="petugas" required placeholder="Nama petugas" /></label>
+          <label>Keterangan<input name="keterangan" placeholder="No. BAST / catatan" /></label>
+          <div style="grid-column:1/-1;"><button class="btn" type="submit">Kirim Mutasi ke Spreadsheet</button></div>
+        </form>
+      </div>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>No</th><th>Tanggal</th><th>Kode</th><th>Nama</th><th>Awal</th><th>Masuk</th><th>Keluar</th><th>Fisik</th><th>Selisih</th><th>Petugas</th></tr></thead>
+          <tbody id="tbody-mutasi"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // GANTI dengan URL /exec deployment aktif kamu (WAJIB di dalam tanda kutip)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxEXajJlaKBxH7orfLR1BwlryupGDnDIhcaT0s2qjvcxqT9la_V0pKXIgnC6BK8-FQlA/exec';
+    const FALLBACK_JSON_URL = './data/stock-opname.json';
+
+    const statusEl = document.getElementById('status');
+    let state = { masterBarang: [], mutasiHarian: [], kpi: {} };
+
+    function setStatus(msg, isErr = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isErr ? 'status err' : 'status';
     }
 
-    return jsonOrJsonp_({ ok: true, message: 'API Stock Opname aktif. Gunakan ?action=all atau ?action=ping.' }, callback);
-  } catch (err) {
-    return jsonOrJsonp_({ ok: false, error: err.message }, callback);
-  }
-}
-
-function doPost(e) {
-  try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return jsonOrJsonp_({ ok: false, error: 'Payload POST kosong.' }, '');
-    }
-    var body = JSON.parse(e.postData.contents);
-    var action = body.action || 'saveEntry';
-
-    if (action === 'appendMutasi' || action === 'saveEntry') {
-      var resEntry = saveEntry({
-        row: body.row,
-        tanggal: body.tanggal || body.tanggalOpname,
-        kode: body.kode || body.kodeBarang,
-        saldoAwal: body.saldoAwal,
-        masuk: body.masuk,
-        keluar: body.keluar,
-        stokFisik: body.stokFisik,
-        kondisi: body.kondisi || 'Baik',
-        status: body.status || body.statusPemeriksaan || 'Sudah Diperiksa',
-        petugas: body.petugas,
-        keterangan: body.keterangan || body.ket || '',
-        photo: body.photo || null,
-        clearPhoto: Boolean(body.clearPhoto)
+    function loadJsonp(url, timeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+        const cb = '__soCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+        const sep = url.includes('?') ? '&' : '?';
+        const s = document.createElement('script');
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout memuat Apps Script')); }, timeoutMs);
+        function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        s.onerror = () => { cleanup(); reject(new Error('Gagal memuat JSONP dari Apps Script (cek akses Anyone)')); };
+        s.src = `${url}${sep}action=all&callback=${cb}&_t=${Date.now()}`;
+        document.body.appendChild(s);
       });
-      return jsonOrJsonp_(resEntry, '');
     }
 
-    if (action === 'saveMaster') {
-      var resMaster = saveMaster({
-        row: body.row,
-        kode: body.kode || body.kodeBarang,
-        nama: body.nama || body.namaBarang,
-        spek: body.spek || body.spesifikasi || '',
-        kategori: body.kategori || '',
-        satuan: body.satuan || '',
-        harga: body.harga !== undefined ? body.harga : body.hargaSatuan,
-        lokasi: body.lokasi || '',
-        min: body.min !== undefined ? body.min : body.stokMinimal
-      });
-      return jsonOrJsonp_(resMaster, '');
-    }
-
-    if (action === 'deleteEntry') {
-      return jsonOrJsonp_(deleteEntry(body.row), '');
-    }
-
-    return jsonOrJsonp_({ ok: false, error: 'Action tidak dikenali: ' + action }, '');
-  } catch (err) {
-    return jsonOrJsonp_({ ok: false, error: err.message }, '');
-  }
-}
-
-function jsonOrJsonp_(payload, callback) {
-  var json = JSON.stringify(payload);
-  if (callback) {
-    var safeCb = String(callback).replace(/[^a-zA-Z0-9_$.]/g, '');
-    if (safeCb) {
-      return ContentService
-        .createTextOutput(safeCb + '(' + json + ');')
-        .setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-  }
-  return ContentService
-    .createTextOutput(json)
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function authorizeAll() {
-  var name = ss_().getName();
-  var folder = getPhotoFolder_();
-  return 'Otorisasi OK | Sheet: ' + name + ' | Folder: ' + folder.getName();
-}
-
-function ss_() {
-  var s = SpreadsheetApp.getActiveSpreadsheet();
-  if (!s) {
-    var id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
-    if (!id) throw new Error('Spreadsheet aktif tidak ditemukan. Buka script dari dalam Google Sheets, atau isi Script Property SPREADSHEET_ID.');
-    s = SpreadsheetApp.openById(id);
-  }
-  return s;
-}
-
-function tz_() {
-  try { return ss_().getSpreadsheetTimeZone() || Session.getScriptTimeZone(); }
-  catch (e) { return Session.getScriptTimeZone(); }
-}
-
-function norm_(s) { return String(s).toLowerCase().replace(/\s+/g, ''); }
-
-function optSheet_(name) {
-  var s = ss_();
-  var sh = s.getSheetByName(name);
-  if (sh) return sh;
-  var target = norm_(name);
-  var all = s.getSheets();
-  for (var i = 0; i < all.length; i++) {
-    if (norm_(all[i].getName()) === target) return all[i];
-  }
-  return null;
-}
-
-function sheet_(name) {
-  var sh = optSheet_(name);
-  if (!sh) throw new Error('Tab "' + name + '" tidak ditemukan di spreadsheet.');
-  return sh;
-}
-
-function withLock_(fn) {
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(CFG.LOCK_WAIT_MS)) {
-    throw new Error('Server sedang memproses input pengguna lain. Silakan coba lagi sebentar.');
-  }
-  try {
-    return fn();
-  } finally {
-    SpreadsheetApp.flush();
-    lock.releaseLock();
-  }
-}
-
-function num_(v) {
-  if (typeof v === 'number') return isFinite(v) ? v : 0;
-  if (v === null || v === undefined || v === '') return 0;
-  var s = String(v).replace(/[^0-9,.\-]/g, '');
-  if (!s) return 0;
-  if (s.indexOf(',') > -1 && s.indexOf('.') > -1) s = s.replace(/\./g, '').replace(',', '.');
-  else if (s.indexOf(',') > -1) s = s.replace(',', '.');
-  var n = parseFloat(s);
-  return isNaN(n) ? 0 : n;
-}
-
-function isNum_(v) { return typeof v === 'number' && isFinite(v); }
-function pad2_(n) { return (n < 10 ? '0' : '') + n; }
-
-function dateIso_(v) {
-  if (v instanceof Date && !isNaN(v.getTime())) {
-    return Utilities.formatDate(v, tz_(), 'yyyy-MM-dd');
-  }
-  if (typeof v === 'string') {
-    var s = v.trim();
-    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (m) return m[1] + '-' + m[2] + '-' + m[3];
-    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
-    if (m) return m[3] + '-' + pad2_(+m[2]) + '-' + pad2_(+m[1]);
-  }
-  return '';
-}
-
-function parseIso_(s) {
-  var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!m) return null;
-  var d = new Date(+m[1], +m[2] - 1, +m[3], 12, 0, 0);
-  return isNaN(d.getTime()) ? null : d;
-}
-
-function str_(v) { return v === null || v === undefined ? '' : String(v).trim(); }
-
-function mapBy_(arr, key) {
-  var o = {};
-  arr.forEach(function (x) { o[x[key]] = x; });
-  return o;
-}
-
-function stockStatus_(stok, min) {
-  if (stok <= 0) return 'Habis';
-  if (min > 0 && stok <= min) return 'Restok';
-  return 'Aman';
-}
-
-function listFromValidation_(sh, a1, def) {
-  try {
-    var dv = sh.getRange(a1).getDataValidation();
-    if (dv && dv.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.VALUE_IN_LIST) {
-      var vals = dv.getCriteriaValues()[0];
-      if (vals && vals.length) return vals.map(String);
-    }
-  } catch (e) {}
-  return def;
-}
-
-function masterHeaderRow_(sh) {
-  var n = Math.min(10, sh.getLastRow());
-  if (n < 1) return 1;
-  var v = sh.getRange(1, 2, n, 1).getValues();
-  for (var i = 0; i < n; i++) {
-    if (/kode/i.test(String(v[i][0]))) return i + 1;
-  }
-  return 1;
-}
-
-function readMaster_() {
-  var sh = sheet_(CFG.SHEET_MASTER);
-  var hr = masterHeaderRow_(sh);
-  var last = sh.getLastRow();
-  if (last <= hr) return [];
-  var vals = sh.getRange(hr + 1, 1, last - hr, 11).getValues();
-  var out = [];
-  vals.forEach(function (r, i) {
-    var kode = str_(r[1]);
-    if (!kode) return;
-    out.push({
-      row: hr + 1 + i,
-      no: r[0],
-      kode: kode,
-      nama: str_(r[2]),
-      spek: str_(r[3]),
-      kategori: str_(r[4]),
-      satuan: str_(r[5]),
-      harga: num_(r[6]),
-      lokasi: str_(r[7]),
-      min: num_(r[8]),
-      sisaStokSheet: r[9] !== '' ? num_(r[9]) : null,
-      statusSheet: str_(r[10])
-    });
-  });
-  return out;
-}
-
-function readDaily_(masterMap) {
-  var sh = sheet_(CFG.SHEET_DAILY);
-  var first = CFG.DAILY_FIRST_ROW;
-  var last = sh.getLastRow();
-  if (last < first) return [];
-  masterMap = masterMap || mapBy_(readMaster_(), 'kode');
-  var vals = sh.getRange(first, 1, last - first + 1, CFG.DAILY_COLS).getValues();
-  var out = [];
-  vals.forEach(function (r, i) {
-    var kode = str_(r[2]);
-    if (!kode) return;
-    var m = masterMap[kode] || {};
-    var harga = isNum_(r[6]) ? r[6] : num_(m.harga);
-    var awal = num_(r[7]);
-    var masuk = num_(r[8]);
-    var keluar = num_(r[9]);
-    var akhir = isNum_(r[10]) ? r[10] : (awal + masuk - keluar);
-    var fisikAda = isNum_(r[11]);
-    var fisik = fisikAda ? r[11] : 0;
-    var selisih = isNum_(r[12]) ? r[12] : (fisikAda ? fisik - akhir : 0);
-    var nilai = isNum_(r[13]) ? r[13] : selisih * harga;
-    out.push({
-      row: first + i,
-      no: r[0],
-      tanggal: dateIso_(r[1]),
-      kode: kode,
-      nama: str_(r[3]) || str_(m.nama),
-      kategori: str_(r[4]) || str_(m.kategori),
-      satuan: str_(r[5]) || str_(m.satuan),
-      harga: harga,
-      awal: awal,
-      masuk: masuk,
-      keluar: keluar,
-      akhir: akhir,
-      fisik: fisik,
-      fisikAda: fisikAda,
-      selisih: selisih,
-      nilai: nilai,
-      kondisi: str_(r[14]),
-      status: str_(r[15]),
-      petugas: str_(r[16]),
-      ket: str_(r[17]),
-      foto: str_(r[18])
-    });
-  });
-  return out;
-}
-
-function readTable_(name, display) {
-  var sh = optSheet_(name);
-  if (!sh || sh.getLastRow() < 1 || sh.getLastColumn() < 1) return null;
-  var rng = sh.getDataRange();
-  var all = display ? rng.getDisplayValues() : rng.getValues();
-  var hdr = -1;
-  for (var i = 0; i < Math.min(15, all.length); i++) {
-    var cnt = 0;
-    for (var c = 0; c < all[i].length; c++) if (String(all[i][c]).trim() !== '') cnt++;
-    if (cnt >= 3) { hdr = i; break; }
-  }
-  if (hdr < 0) return null;
-  var headers = all[hdr].map(function (h) { return String(h).trim(); });
-  var lastCol = headers.length;
-  while (lastCol > 0 && headers[lastCol - 1] === '') lastCol--;
-  headers = headers.slice(0, lastCol);
-  var rows = [];
-  for (var r = hdr + 1; r < all.length; r++) {
-    var row = all[r].slice(0, lastCol);
-    if (row.every(function (x) { return String(x).trim() === ''; })) continue;
-    rows.push(row.map(function (x) { return x instanceof Date ? dateIso_(x) : x; }));
-    if (rows.length >= 1000) break;
-  }
-  return { headers: headers, rows: rows };
-}
-
-function readCalcStock_() {
-  var t = readTable_(CFG.SHEET_CALC, false);
-  if (!t) return null;
-  var ki = -1, si = -1;
-  t.headers.forEach(function (h, i) {
-    var x = String(h).toLowerCase();
-    if (ki < 0 && /kode/.test(x)) ki = i;
-    if (si < 0 && /(stok|saldo)\s*(akhir|fisik)|stok\s*(saat\s*ini|terkini)/.test(x)) si = i;
-  });
-  if (ki < 0 || si < 0) return null;
-  var map = {}, cnt = 0;
-  t.rows.forEach(function (r) {
-    var k = str_(r[ki]);
-    if (k && isNum_(r[si])) { map[k] = r[si]; cnt++; }
-  });
-  return cnt ? map : null;
-}
-
-function stockMap_(master, daily) {
-  var calc = readCalcStock_();
-  var lastBy = {};
-  daily.forEach(function (d) {
-    var cur = lastBy[d.kode];
-    if (!cur || d.tanggal > cur.tanggal || (d.tanggal === cur.tanggal && d.row > cur.row)) lastBy[d.kode] = d;
-  });
-  var map = {};
-  master.forEach(function (m) {
-    if (calc && calc.hasOwnProperty(m.kode)) map[m.kode] = calc[m.kode];
-    else if (lastBy[m.kode]) map[m.kode] = lastBy[m.kode].fisikAda ? lastBy[m.kode].fisik : lastBy[m.kode].akhir;
-    else map[m.kode] = 0;
-  });
-  return { stock: map, last: lastBy, source: calc ? CFG.SHEET_CALC : CFG.SHEET_DAILY };
-}
-
-function masterWithStock_() {
-  var master = readMaster_();
-  var daily = readDaily_(mapBy_(master, 'kode'));
-  var sm = stockMap_(master, daily);
-  return master.map(function (m) {
-    var stok = (m.sisaStokSheet !== null) ? m.sisaStokSheet : (sm.stock[m.kode] || 0);
-    m.stok = stok;
-    m.status = m.statusSheet ? m.statusSheet : stockStatus_(stok, m.min);
-    return m;
-  });
-}
-
-function apiBootstrap() {
-  var daily = sheet_(CFG.SHEET_DAILY);
-  var user = '';
-  try { user = Session.getActiveUser().getEmail(); } catch (e) {}
-  return {
-    master: masterWithStock_(),
-    kondisi: listFromValidation_(daily, 'O' + CFG.DAILY_FIRST_ROW, CFG.DEFAULT_KONDISI),
-    status: listFromValidation_(daily, 'P' + CFG.DAILY_FIRST_ROW, CFG.DEFAULT_STATUS),
-    today: Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd'),
-    user: user,
-    folder: CFG.FOLDER_NAME,
-    sheetName: ss_().getName()
-  };
-}
-
-function getDashboard() {
-  var master = readMaster_();
-  var daily = readDaily_(mapBy_(master, 'kode'));
-  var sm = stockMap_(master, daily);
-
-  var items = master.map(function (m) {
-    var stok = (m.sisaStokSheet !== null) ? m.sisaStokSheet : (sm.stock[m.kode] || 0);
-    return { kode: m.kode, nama: m.nama, kategori: m.kategori || 'Tanpa Kategori', satuan: m.satuan, stok: stok, min: m.min, status: stockStatus_(stok, m.min) };
-  });
-
-  var totalStok = 0, aman = 0, restok = 0, habis = 0;
-  items.forEach(function (i) {
-    totalStok += i.stok;
-    if (i.status === 'Aman') aman++; else if (i.status === 'Restok') restok++; else habis++;
-  });
-
-  var totalKeluar = 0;
-  var monthly = {};
-  daily.forEach(function (d) {
-    totalKeluar += d.keluar;
-    if (d.tanggal) {
-      var ym = d.tanggal.substr(0, 7);
-      if (!monthly[ym]) monthly[ym] = { ym: ym, masuk: 0, keluar: 0 };
-      monthly[ym].masuk += d.masuk;
-      monthly[ym].keluar += d.keluar;
-    }
-  });
-
-  var cat = {};
-  items.forEach(function (i) {
-    if (!cat[i.kategori]) cat[i.kategori] = { kategori: i.kategori, stok: 0, items: 0 };
-    cat[i.kategori].stok += i.stok;
-    cat[i.kategori].items++;
-  });
-
-  var restockList = items.filter(function (i) { return i.status !== 'Aman'; })
-    .sort(function (a, b) { return (a.stok - a.min) - (b.stok - b.min); })
-    .slice(0, 10);
-
-  var sortedDesc = items.slice().sort(function (a, b) { return b.stok - a.stok; });
-  var sortedAsc = items.slice().sort(function (a, b) { return a.stok - b.stok; });
-
-  return {
-    kpi: { totalBarang: items.length, totalStok: totalStok, perluRestock: restok + habis, restock: restok + habis, habis: habis, totalKeluar: totalKeluar },
-    restockList: restockList,
-    byCategory: Object.keys(cat).map(function (k) { return cat[k]; }).sort(function (a, b) { return b.stok - a.stok; }),
-    monthly: Object.keys(monthly).sort().map(function (k) { return monthly[k]; }),
-    top: sortedDesc.slice(0, 5),
-    low: sortedAsc.slice(0, 5),
-    status: { aman: aman, restok: restok, habis: habis },
-    source: sm.source
-  };
-}
-
-var FORMULA_COLS_ = [4, 5, 6, 7, 11, 13, 14];
-
-function defaultFormula_(col, r) {
-  var M = "'" + CFG.SHEET_MASTER + "'";
-  switch (col) {
-    case 4:  return '=IFERROR(INDEX(' + M + '!$C:$C;MATCH($C' + r + ';' + M + '!$B:$B;0));"")';
-    case 5:  return '=IFERROR(INDEX(' + M + '!$E:$E;MATCH($C' + r + ';' + M + '!$B:$B;0));"")';
-    case 6:  return '=IFERROR(INDEX(' + M + '!$F:$F;MATCH($C' + r + ';' + M + '!$B:$B;0));"")';
-    case 7:  return '=IFERROR(INDEX(' + M + '!$G:$G;MATCH($C' + r + ';' + M + '!$B:$B;0));0)';
-    case 11: return '=IF($C' + r + '="";"";H' + r + '+I' + r + '-J' + r + ')';
-    case 13: return '=IF($C' + r + '="";"";L' + r + '-K' + r + ')';
-    case 14: return '=IF($C' + r + '="";"";M' + r + '*G' + r + ')';
-  }
-  return '';
-}
-
-function ensureFormulas_(sh, row) {
-  FORMULA_COLS_.forEach(function (col) {
-    var cell = sh.getRange(row, col);
-    if (cell.getFormula() || String(cell.getValue()) !== '') return;
-    var src = row > CFG.DAILY_FIRST_ROW ? sh.getRange(row - 1, col) : null;
-    if (src && src.getFormula()) src.copyTo(cell, SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
-    else cell.setFormula(defaultFormula_(col, row));
-  });
-}
-
-function nextFreeDailyRow_(sh) {
-  var first = CFG.DAILY_FIRST_ROW;
-  var last = Math.max(sh.getLastRow(), first - 1);
-  if (last >= first) {
-    var vals = sh.getRange(first, 3, last - first + 1, 1).getValues();
-    for (var i = 0; i < vals.length; i++) {
-      if (str_(vals[i][0]) === '') return first + i;
-    }
-  }
-  return last + 1;
-}
-
-function nextDailyNo_(sh) {
-  var first = CFG.DAILY_FIRST_ROW;
-  var last = sh.getLastRow();
-  if (last < first) return 1;
-  var vals = sh.getRange(first, 1, last - first + 1, 1).getValues();
-  var max = 0;
-  vals.forEach(function (r) { if (isNum_(r[0]) && r[0] > max) max = r[0]; });
-  return max + 1;
-}
-
-function getPhotoFolder_() {
-  var props = PropertiesService.getScriptProperties();
-  var id = props.getProperty('PHOTO_FOLDER_ID');
-  if (id) {
-    try {
-      var f = DriveApp.getFolderById(id);
-      if (!f.isTrashed()) return f;
-    } catch (e) {}
-  }
-  var it = DriveApp.getFoldersByName(CFG.FOLDER_NAME);
-  var folder = it.hasNext() ? it.next() : DriveApp.createFolder(CFG.FOLDER_NAME);
-  props.setProperty('PHOTO_FOLDER_ID', folder.getId());
-  return folder;
-}
-
-function savePhoto_(photo, kode, tanggal) {
-  if (!photo || !photo.base64) return null;
-  var raw = String(photo.base64).trim();
-  var mime = String(photo.mime || photo.mimeType || 'image/jpeg');
-  var match = raw.match(/^data:([^;]+);base64,(.*)$/s);
-  if (match) { mime = match[1]; raw = match[2]; }
-  raw = raw.replace(/\s+/g, '');
-  if (mime.indexOf('image/') !== 0) throw new Error('File harus berupa gambar.');
-  var bytes = Utilities.base64Decode(raw);
-  if (bytes.length > CFG.MAX_PHOTO_BYTES) throw new Error('Ukuran foto terlalu besar (maks 8 MB).');
-  var ext = mime.indexOf('png') > -1 ? '.png' : (mime.indexOf('webp') > -1 ? '.webp' : '.jpg');
-  var safeKode = String(kode).replace(/[^\w\-]+/g, '_');
-  var name = tanggal + '_' + safeKode + '_' + Utilities.formatDate(new Date(), tz_(), 'HHmmss') + ext;
-  var file = getPhotoFolder_().createFile(Utilities.newBlob(bytes, mime, name));
-  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }
-  catch (e) { try { file.setSharing(DriveApp.Access.DOMAIN_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) {} }
-  return { id: file.getId(), url: 'https://drive.google.com/file/d/' + file.getId() + '/view' };
-}
-
-function saveEntry(p) {
-  return withLock_(function () {
-    p = p || {};
-    var kode = str_(p.kode);
-    if (!kode) throw new Error('Kode barang wajib diisi.');
-    var tgl = parseIso_(p.tanggal);
-    if (!tgl) throw new Error('Tanggal opname tidak valid.');
-    var awal = Number(p.saldoAwal || 0), masuk = Number(p.masuk || 0), keluar = Number(p.keluar || 0), fisik = Number(p.stokFisik);
-    if (!isFinite(awal) || awal < 0 || !isFinite(masuk) || masuk < 0 || !isFinite(keluar) || keluar < 0) {
-      throw new Error('Saldo awal, barang masuk, dan barang keluar harus angka 0 atau lebih.');
-    }
-    if (p.stokFisik === '' || p.stokFisik === null || p.stokFisik === undefined || !isFinite(fisik) || fisik < 0) {
-      throw new Error('Stok fisik wajib diisi (angka 0 atau lebih).');
-    }
-    var petugas = str_(p.petugas);
-    if (!petugas) throw new Error('Nama petugas opname wajib diisi.');
-
-    var mm = mapBy_(readMaster_(), 'kode');
-    if (!mm[kode]) throw new Error('Kode barang "' + kode + '" tidak ada di Master Barang.');
-
-    var sh = sheet_(CFG.SHEET_DAILY);
-    var isEdit = Number(p.row) >= CFG.DAILY_FIRST_ROW;
-    var row;
-    if (isEdit) {
-      row = Number(p.row);
-      if (row > sh.getLastRow() || str_(sh.getRange(row, 3).getValue()) === '') {
-        throw new Error('Baris ' + row + ' tidak ditemukan / sudah dihapus.');
-      }
-    } else {
-      row = nextFreeDailyRow_(sh);
-      if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), row - sh.getMaxRows());
-    }
-
-    var photo = null;
-    if (p.photo && p.photo.base64) photo = savePhoto_(p.photo, kode, p.tanggal);
-
-    ensureFormulas_(sh, row);
-
-    if (!isEdit) sh.getRange(row, 1).setValue(nextDailyNo_(sh));
-    sh.getRange(row, 2, 1, 2).setValues([[tgl, kode]]);
-    sh.getRange(row, 2).setNumberFormat('dd/MM/yyyy');
-    sh.getRange(row, 8, 1, 3).setValues([[awal, masuk, keluar]]);
-    sh.getRange(row, 12).setValue(fisik);
-    sh.getRange(row, 15, 1, 4).setValues([[str_(p.kondisi), str_(p.status), petugas, str_(p.keterangan)]]);
-    if (photo) sh.getRange(row, 19).setValue(photo.url);
-    else if (p.clearPhoto) sh.getRange(row, 19).clearContent();
-
-    SpreadsheetApp.flush();
-    return { ok: true, row: row, edited: isEdit, photoUrl: photo ? photo.url : '' };
-  });
-}
-
-function deleteEntry(row) {
-  return withLock_(function () {
-    row = Number(row);
-    if (!(row >= CFG.DAILY_FIRST_ROW)) throw new Error('Baris tidak valid.');
-    var sh = sheet_(CFG.SHEET_DAILY);
-    if (row > sh.getLastRow() || str_(sh.getRange(row, 3).getValue()) === '') {
-      throw new Error('Baris tidak ditemukan atau sudah kosong.');
-    }
-    sh.getRange(row, 1, 1, 3).clearContent();
-    sh.getRange(row, 8, 1, 3).clearContent();
-    sh.getRange(row, 12).clearContent();
-    sh.getRange(row, 15, 1, 5).clearContent();
-    return { ok: true, row: row };
-  });
-}
-
-function saveMaster(p) {
-  return withLock_(function () {
-    p = p || {};
-    var kode = str_(p.kode), nama = str_(p.nama);
-    if (!kode) throw new Error('Kode barang wajib diisi.');
-    if (!nama) throw new Error('Nama barang wajib diisi.');
-    var harga = Number(p.harga) || 0, min = Number(p.min) || 0;
-    if (harga < 0 || min < 0) throw new Error('Harga dan stok minimal tidak boleh negatif.');
-
-    var sh = sheet_(CFG.SHEET_MASTER);
-    var hr = masterHeaderRow_(sh);
-    var existing = readMaster_();
-
-    if (Number(p.row) > hr) {
-      var row = Number(p.row);
-      if (str_(sh.getRange(row, 2).getValue()) !== kode) throw new Error('Kode barang tidak dapat diubah.');
-      sh.getRange(row, 3, 1, 7).setValues([[nama, str_(p.spek), str_(p.kategori), str_(p.satuan), harga, str_(p.lokasi), min]]);
-      sh.getRange(row, 7).setNumberFormat('#,##0');
-    } else {
-      var dup = existing.some(function (m) { return m.kode.toLowerCase() === kode.toLowerCase(); });
-      if (dup) throw new Error('Kode barang "' + kode + '" sudah ada.');
-      var target = hr + 1;
-      var last = sh.getLastRow();
-      if (last > hr) {
-        var colB = sh.getRange(hr + 1, 2, last - hr, 1).getValues();
-        target = last + 1;
-        for (var i = 0; i < colB.length; i++) {
-          if (str_(colB[i][0]) === '') { target = hr + 1 + i; break; }
+    async function loadData(force = false) {
+      setStatus(force ? 'Menyinkronkan ulang ke Google Sheets...' : 'Memuat data dari Google Sheets...');
+      try {
+        const data = await loadJsonp(APPS_SCRIPT_URL);
+        if (!data || data.ok === false) throw new Error(data?.error || 'Respons Apps Script tidak valid');
+        state = data;
+        render();
+        setStatus(`Sinkron LIVE: ${new Date().toLocaleString('id-ID')} | Sumber: ${data.source || 'Spreadsheet'}`);
+      } catch (err) {
+        console.warn('Apps Script gagal:', err);
+        try {
+          const res = await fetch(`${FALLBACK_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          state = await res.json();
+          render();
+          setStatus(`Gagal ke Apps Script (${err.message}). Menampilkan fallback JSON lokal.`, true);
+        } catch (fbErr) {
+          setStatus(`Gagal load live & fallback: ${err.message}`, true);
         }
       }
-      if (target > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), target - sh.getMaxRows());
-      var aCell = sh.getRange(target, 1);
-      if (!aCell.getFormula()) aCell.setValue(existing.length + 1);
-      sh.getRange(target, 2, 1, 8).setValues([[kode, nama, str_(p.spek), str_(p.kategori), str_(p.satuan), harga, str_(p.lokasi), min]]);
-      sh.getRange(target, 7).setNumberFormat('#,##0');
     }
-    SpreadsheetApp.flush();
-    return { ok: true, master: masterWithStock_() };
-  });
-}
 
-function getRekap(period) {
-  var master = readMaster_();
-  var mm = mapBy_(master, 'kode');
-  var daily = readDaily_(mm);
-  var pset = {};
-  daily.forEach(function (d) { if (d.tanggal) pset[d.tanggal.substr(0, 7)] = 1; });
-  var periods = Object.keys(pset).sort().reverse();
-  if (!period || !/^\d{4}-\d{2}$/.test(period)) {
-    period = periods[0] || Utilities.formatDate(new Date(), tz_(), 'yyyy-MM');
-  }
-  var rows = daily.filter(function (d) { return d.tanggal && d.tanggal.substr(0, 7) === period; })
-    .sort(function (a, b) { return a.tanggal === b.tanggal ? a.row - b.row : (a.tanggal < b.tanggal ? -1 : 1); });
-  var g = {}, order = [];
-  rows.forEach(function (d) {
-    var x = g[d.kode];
-    if (!x) {
-      x = g[d.kode] = {
-        kode: d.kode, nama: d.nama, kategori: d.kategori, satuan: d.satuan, harga: d.harga,
-        awal: d.awal, masuk: 0, keluar: 0, akhir: 0, fisik: 0, selisih: 0, nilai: 0, entri: 0, kondisi: '', status: ''
-      };
-      order.push(d.kode);
+    async function postAction(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new Error('Respons bukan JSON (cek deployment Who has access: Anyone).');
+      }
+      if (!res.ok || json.ok === false) {
+        throw new Error(json.error || `HTTP ${res.status}`);
+      }
+      return json;
     }
-    x.masuk += d.masuk; x.keluar += d.keluar; x.akhir = d.akhir;
-    x.fisik = d.fisikAda ? d.fisik : d.akhir;
-    x.selisih = d.selisih; x.nilai = d.nilai; x.entri++; x.kondisi = d.kondisi; x.status = d.status;
-  });
-  var items = order.map(function (k) { return g[k]; }).sort(function (a, b) { return a.kode < b.kode ? -1 : 1; });
-  var totals = { masuk: 0, keluar: 0, items: items.length, selisih: 0, nilai: 0, nilaiKurang: 0, nilaiLebih: 0, entri: rows.length };
-  items.forEach(function (i) {
-    totals.masuk += i.masuk; totals.keluar += i.keluar; totals.selisih += i.selisih; totals.nilai += i.nilai;
-    if (i.nilai < 0) totals.nilaiKurang += i.nilai; else totals.nilaiLebih += i.nilai;
-  });
-  return { period: period, periods: periods, items: items, totals: totals, tables: { rekap: readTable_(CFG.SHEET_REKAP, true), calc: readTable_(CFG.SHEET_CALC, true) } };
-}
+
+    function render() {
+      const master = state.masterBarang || [];
+      const mutasi = state.mutasiHarian || [];
+      const totalStok = master.reduce((a, m) => a + Number(m.sisaStok || 0), 0);
+      const restock = master.filter(m => Number(m.sisaStok || 0) <= Number(m.stokMinimal || 0)).length;
+
+      document.getElementById('kpi-total-barang').textContent = state.kpi?.totalBarang ?? master.length;
+      document.getElementById('kpi-total-stok').textContent = Number(state.kpi?.totalStok ?? totalStok).toLocaleString('id-ID');
+      document.getElementById('kpi-restock').textContent = state.kpi?.perluRestock ?? state.kpi?.restock ?? restock;
+      document.getElementById('kpi-log').textContent = mutasi.length;
+
+      const katMap = {};
+      master.forEach(m => {
+        const k = m.kategori || 'Lainnya';
+        katMap[k] = (katMap[k] || 0) + Number(m.sisaStok || 0);
+      });
+      document.getElementById('stok-per-kategori').innerHTML = Object.entries(katMap)
+        .map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${k}</span><strong>${Number(v).toLocaleString('id-ID')}</strong></div>`)
+        .join('') || '<div style="font-size:13px;color:var(--muted);">Belum ada data</div>';
+
+      document.getElementById('tbody-master').innerHTML = master.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td><td>${m.kodeBarang}</td><td>${m.namaBarang}</td><td>${m.kategori || '-'}</td>
+          <td>${m.satuan || '-'}</td><td>${m.stokMinimal ?? 0}</td><td><strong>${m.sisaStok ?? 0}</strong></td><td>${m.statusKetersediaan || '-'}</td>
+        </tr>`).join('');
+
+      document.getElementById('tbody-mutasi').innerHTML = mutasi.map((d, i) => `
+        <tr>
+          <td>${i + 1}</td><td>${d.tanggalOpname || '-'}</td><td>${d.kodeBarang}</td><td>${d.namaBarang}</td>
+          <td>${d.saldoAwal ?? 0}</td><td>${d.masuk ?? 0}</td><td>${d.keluar ?? 0}</td><td>${d.stokFisik ?? 0}</td>
+          <td>${d.selisihQty ?? 0}</td><td>${d.petugas || '-'}</td>
+        </tr>`).join('');
+
+      const sel = document.getElementById('mutasi-kode');
+      const prev = sel.value;
+      sel.innerHTML = master.map(m => `<option value="${m.kodeBarang}">${m.kodeBarang} — ${m.namaBarang}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    document.getElementById('mutasi-kode').addEventListener('change', (e) => {
+      const item = (state.masterBarang || []).find(m => m.kodeBarang === e.target.value);
+      if (item) document.getElementById('mutasi-awal').value = Number(item.sisaStok || 0);
+    });
+
+    document.getElementById('form-master').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      payload.action = 'saveMaster';
+      try {
+        setStatus('Menyimpan barang ke Master Barang...');
+        await postAction(payload);
+        e.target.reset();
+        await loadData(true);
+      } catch (err) {
+        setStatus(`Gagal simpan Master Barang: ${err.message}`, true);
+      }
+    });
+
+    document.getElementById('form-mutasi').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      payload.action = 'appendMutasi';
+      try {
+        setStatus('Mengirim mutasi ke Stock Opname Harian...');
+        await postAction(payload);
+        e.target.reset();
+        document.getElementById('mutasi-tgl').value = new Date().toISOString().slice(0, 10);
+        await loadData(true);
+      } catch (err) {
+        setStatus(`Gagal kirim mutasi: ${err.message}`, true);
+      }
+    });
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['dash', 'master', 'mutasi'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hide', t !== btn.dataset.tab);
+        });
+      });
+    });
+
+    document.getElementById('btn-reload').addEventListener('click', () => loadData(true));
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('mutasi-tgl').value = new Date().toISOString().slice(0, 10);
+      loadData(false);
+    });
+  </script>
+</body>
+</html>
