@@ -11,7 +11,7 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 16px; }
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap { max-width: 1160px; margin: 0 auto; }
     .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; }
     .bar h1 { font-size: 18px; margin: 0; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -20,7 +20,7 @@
     .btn:hover { background: var(--accent-dark); }
     .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--border); }
     .btn.active { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
-    .status { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: #e3efe8; color: var(--accent-dark); margin-bottom: 14px; }
+    .status { font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #e3efe8; color: var(--accent-dark); margin-bottom: 14px; }
     .status.err { background: #fee2e2; color: var(--danger); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
@@ -44,6 +44,7 @@
         <button class="btn ghost active" data-tab="dash">Dashboard</button>
         <button class="btn ghost" data-tab="master">Master Barang</button>
         <button class="btn ghost" data-tab="mutasi">Mutasi Harian</button>
+        <button class="btn ghost" data-tab="rekap">Rekap Bulanan</button>
         <button class="btn" id="btn-reload" type="button">Muat Ulang</button>
       </div>
     </div>
@@ -101,13 +102,14 @@
               <option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option><option>Kadaluarsa</option><option>Hilang</option>
             </select>
           </label>
-          <label>Status
+          <label>Status Pemeriksaan
             <select name="statusPemeriksaan">
-              <option>Sudah Diperiksa</option><option>Belum Diperiksa</option><option>Perlu Verifikasi</option><option>Selisih</option>
+              <option>Sesuai</option><option>Sudah Diperiksa</option><option>Belum Diperiksa</option><option>Perlu Verifikasi</option><option>Selisih</option>
             </select>
           </label>
           <label>Petugas *<input name="petugas" required placeholder="Nama petugas" /></label>
           <label>Keterangan<input name="keterangan" placeholder="No. BAST / catatan" /></label>
+          <label>Link Foto<input name="linkFoto" placeholder="https://..." /></label>
           <div style="grid-column:1/-1;"><button class="btn" type="submit">Kirim Mutasi ke Spreadsheet</button></div>
         </form>
       </div>
@@ -118,15 +120,23 @@
         </table>
       </div>
     </section>
+
+    <section id="tab-rekap" class="hide">
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Masuk</th><th>Keluar</th><th>Sistem</th><th>Fisik</th><th>Selisih</th><th>Status</th></tr></thead>
+          <tbody id="tbody-rekap"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <script>
-    // URL /exec deployment aktif (WAJIB di dalam tanda kutip)
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxyZPhSO_W3fLa7LA_VoRy_TSKZfcBBR5vm44_DhJmH2vRf82yOFFI63ajU_b11Ml90/exec';
     const FALLBACK_JSON_URL = './data/stock-opname.json';
 
     const statusEl = document.getElementById('status');
-    let state = { masterBarang: [], mutasiHarian: [], kpi: {} };
+    let state = { masterBarang: [], mutasiHarian: [], rekapBulanan: [], kpi: {} };
 
     function setStatus(msg, isErr = false) {
       statusEl.textContent = msg;
@@ -141,7 +151,7 @@
         const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout memuat Apps Script')); }, timeoutMs);
         function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
         window[cb] = (data) => { cleanup(); resolve(data); };
-        s.onerror = () => { cleanup(); reject(new Error('Gagal memuat JSONP dari Apps Script (cek akses Anyone)')); };
+        s.onerror = () => { cleanup(); reject(new Error('Gagal memuat JSONP dari Apps Script')); };
         s.src = `${url}${sep}action=all&callback=${cb}&_t=${Date.now()}`;
         document.body.appendChild(s);
       });
@@ -156,7 +166,6 @@
         render();
         setStatus(`Sinkron LIVE: ${new Date().toLocaleString('id-ID')} | Sumber: ${data.source || 'Spreadsheet'}`);
       } catch (err) {
-        console.warn('Apps Script gagal:', err);
         try {
           const res = await fetch(`${FALLBACK_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
           state = await res.json();
@@ -169,32 +178,22 @@
     }
 
     async function postAction(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let json;
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        let json;
-        try {
-          json = JSON.parse(text);
-        } catch {
-          throw new Error('Respons bukan JSON (cek deployment Who has access: Anyone).');
-        }
-        if (!res.ok || json.ok === false) {
-          throw new Error(json.error || `HTTP ${res.status}`);
-        }
-        return json;
-      } catch (err) {
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        return { ok: true, opaque: true };
+        json = JSON.parse(text);
+      } catch {
+        throw new Error(`Respons POST bukan JSON (HTTP ${res.status}). Cek deployment Anyone & New version.`);
       }
+      if (!res.ok || json.ok === false) {
+        throw new Error(json.error || `HTTP ${res.status}`);
+      }
+      return json;
     }
 
     function formatDateShort(val) {
@@ -203,15 +202,24 @@
       return s.includes('T') ? s.slice(0, 10) : s;
     }
 
+    function syncMutasiDefaults() {
+      const kode = document.getElementById('mutasi-kode').value;
+      const item = (state.masterBarang || []).find(m => m.kodeBarang === kode);
+      if (item) {
+        document.getElementById('mutasi-awal').value = Number(item.sisaStok || 0);
+      }
+    }
+
     function render() {
       const master = state.masterBarang || [];
       const mutasi = state.mutasiHarian || [];
+      const rekap = state.rekapBulanan || [];
       const totalStok = master.reduce((a, m) => a + Number(m.sisaStok || 0), 0);
       const restock = master.filter(m => Number(m.sisaStok || 0) <= Number(m.stokMinimal || 0)).length;
 
       document.getElementById('kpi-total-barang').textContent = state.kpi?.totalBarang ?? master.length;
       document.getElementById('kpi-total-stok').textContent = Number(state.kpi?.totalStok ?? totalStok).toLocaleString('id-ID');
-      document.getElementById('kpi-restock').textContent = state.kpi?.perluRestock ?? state.kpi?.restock ?? restock;
+      document.getElementById('kpi-restock').textContent = state.kpi?.perluRestock ?? restock;
       document.getElementById('kpi-log').textContent = mutasi.length;
 
       const katObj = state.kpi?.stokPerKategori;
@@ -235,21 +243,26 @@
 
       document.getElementById('tbody-mutasi').innerHTML = mutasi.map((d, i) => `
         <tr>
-          <td>${i + 1}</td><td>${formatDateShort(d.tanggalOpname)}</td><td>${d.kodeBarang}</td><td>${d.namaBarang}</td>
+          <td>${i + 1}</td><td>${formatDateShort(d.tanggalOpname)}</td><td>${d.kodeBarang}</td><td>${d.namaBarang || '-'}</td>
           <td>${d.saldoAwal ?? 0}</td><td>${d.masuk ?? 0}</td><td>${d.keluar ?? 0}</td><td>${d.stokFisik ?? 0}</td>
           <td>${d.selisihQty ?? 0}</td><td>${d.petugas || '-'}</td>
+        </tr>`).join('');
+
+      document.getElementById('tbody-rekap').innerHTML = rekap.map(r => `
+        <tr>
+          <td>${r.kodeBarang}</td><td>${r.namaBarang}</td><td>${r.kategori || '-'}</td>
+          <td>${r.totalMasuk ?? 0}</td><td>${r.totalKeluar ?? 0}</td><td>${r.stokSistemTerakhir ?? 0}</td>
+          <td>${r.stokFisikTerakhir ?? 0}</td><td>${r.totalSelisihQty ?? 0}</td><td>${r.statusAkhir || r.statusKetersediaan || '-'}</td>
         </tr>`).join('');
 
       const sel = document.getElementById('mutasi-kode');
       const prev = sel.value;
       sel.innerHTML = master.map(m => `<option value="${m.kodeBarang}">${m.kodeBarang} — ${m.namaBarang}</option>`).join('');
-      if (prev) sel.value = prev;
+      if (prev && master.some(m => m.kodeBarang === prev)) sel.value = prev;
+      syncMutasiDefaults();
     }
 
-    document.getElementById('mutasi-kode').addEventListener('change', (e) => {
-      const item = (state.masterBarang || []).find(m => m.kodeBarang === e.target.value);
-      if (item) document.getElementById('mutasi-awal').value = Number(item.sisaStok || 0);
-    });
+    document.getElementById('mutasi-kode').addEventListener('change', syncMutasiDefaults);
 
     document.getElementById('form-master').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -257,9 +270,10 @@
       payload.action = 'saveMaster';
       try {
         setStatus('Menyimpan barang ke Master Barang...');
-        await postAction(payload);
+        const res = await postAction(payload);
         e.target.reset();
         await loadData(true);
+        setStatus(`Master Barang tersimpan (baris ${res.appendedRow ?? '-'}) — ${new Date().toLocaleTimeString('id-ID')}`);
       } catch (err) {
         setStatus(`Gagal simpan Master Barang: ${err.message}`, true);
       }
@@ -268,13 +282,19 @@
     document.getElementById('form-mutasi').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());
+      const item = (state.masterBarang || []).find(m => m.kodeBarang === payload.kodeBarang);
       payload.action = 'appendMutasi';
+      payload.namaBarang = item?.namaBarang || '';
+      payload.kategori = item?.kategori || '';
+      payload.satuan = item?.satuan || '';
+      payload.hargaSatuan = Number(item?.hargaSatuan || 0);
       try {
         setStatus('Mengirim mutasi ke Stock Opname Harian...');
-        await postAction(payload);
+        const res = await postAction(payload);
         e.target.reset();
         document.getElementById('mutasi-tgl').value = new Date().toISOString().slice(0, 10);
         await loadData(true);
+        setStatus(`Mutasi tersimpan di sheet baris ${res.appendedRow ?? '-'} (No. ${res.no ?? '-'})`);
       } catch (err) {
         setStatus(`Gagal kirim mutasi: ${err.message}`, true);
       }
@@ -284,7 +304,7 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        ['dash', 'master', 'mutasi'].forEach(t => {
+        ['dash', 'master', 'mutasi', 'rekap'].forEach(t => {
           document.getElementById('tab-' + t).classList.toggle('hide', t !== btn.dataset.tab);
         });
       });
