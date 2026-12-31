@@ -1,387 +1,17 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Stock Opname 2027 — Glassy Dashboard</title>
-  <style>
-    :root {
-      --bg-0: #0c120f;
-      --bg-1: #161814;
-      --glass: rgba(255, 252, 245, 0.08);
-      --glass-strong: rgba(255, 252, 245, 0.13);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --ink: #f6f7f3;
-      --muted: rgba(246, 247, 243, 0.65);
-      --accent: #34d399;
-      --accent-dark: #10b981;
-      --warm: #e7c99b;
-      --danger: #f87171;
-      --danger-bg: rgba(248, 113, 113, 0.16);
-      --ok-bg: rgba(52, 211, 153, 0.14);
-    }
-
-    * { box-sizing: border-box; }
-    html, body { min-height: 100%; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: var(--ink);
-      padding: 20px 16px 40px;
-      background:
-        radial-gradient(900px 520px at 12% -5%, rgba(52, 211, 153, 0.24), transparent 60%),
-        radial-gradient(850px 560px at 92% 8%, rgba(231, 201, 155, 0.22), transparent 58%),
-        linear-gradient(155deg, var(--bg-0) 0%, var(--bg-1) 55%, #0f1613 100%);
-      overflow-x: hidden;
-    }
-
-    .wrap { max-width: 1220px; margin: 0 auto; position: relative; }
-
-    /* Glass Frame */
-    .shell {
-      background: rgba(22, 27, 24, 0.58);
-      border: 1px solid var(--glass-border);
-      border-radius: 26px;
-      padding: 20px;
-      backdrop-filter: blur(22px) saturate(135%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-
-    /* Top Nav */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-mark {
-      width: 34px; height: 34px; border-radius: 11px;
-      display: grid; place-items: center; font-weight: 800; font-size: 14px;
-      color: #08130e;
-      background: linear-gradient(135deg, var(--accent), var(--warm));
-    }
-    .brand h1 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
-    .brand small { display: block; color: var(--muted); font-size: 11px; }
-
-    .nav-pills {
-      display: flex; flex-wrap: wrap; gap: 6px; padding: 5px;
-      border-radius: 999px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-    }
-
-    .btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-      color: #06140e;
-      border: 0;
-      border-radius: 999px;
-      padding: 8px 14px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 12.5px;
-      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn.sm { padding: 6px 11px; font-size: 12px; }
-    .btn.ghost {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-    }
-    .btn.ghost:hover { color: var(--ink); background: var(--glass); }
-    .btn.active {
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.24);
-    }
-
-    .status {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: var(--ok-bg);
-      color: #a7f3d0;
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      margin-bottom: 16px;
-    }
-    .status.err {
-      background: var(--danger-bg);
-      color: #fecaca;
-      border-color: rgba(248, 113, 113, 0.35);
-    }
-
-    /* Hero Strip */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 16px 18px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.28);
-      background: var(--glass-strong);
-    }
-
-    .hero-title { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
-    .hero-sub { margin: 6px 0 14px; color: var(--muted); font-size: 13px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .hero-metric-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm); font-weight: 700; }
-    .hero-metric-val { font-size: 32px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
-    .hero-metric-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
-
-    /* KPIs */
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .kpi-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
-    .kpi-badge {
-      font-size: 11px; padding: 3px 8px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1); color: var(--accent); font-weight: 700;
-    }
-    .val { font-size: 28px; font-weight: 800; margin-top: 8px; letter-spacing: -0.02em; }
-
-    /* Forms & Inputs */
-    .section-title { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--warm); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
-    input, select {
-      padding: 10px 12px;
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      background: rgba(10, 14, 12, 0.55);
-      color: var(--ink);
-      font-size: 13px;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
-    input[readonly] { opacity: 0.7; cursor: not-allowed; }
-
-    .edit-box {
-      border-color: rgba(52, 211, 153, 0.45);
-      background: rgba(52, 211, 153, 0.08);
-      margin-bottom: 14px;
-    }
-
-    /* Tables */
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid rgba(255, 255, 255, 0.09); padding: 10px 9px; text-align: left; vertical-align: middle; }
-    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
-    tr:hover td { background: rgba(255, 255, 255, 0.03); }
-    .scroll { overflow-x: auto; }
-    .hide { display: none; }
-
-    /* Category Bars */
-    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .cat-item {
-      padding: 12px 14px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .cat-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 7px; }
-    .bar-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--warm)); }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <div class="shell">
-      <div class="topbar">
-        <div class="brand">
-          <div class="brand-mark">SO</div>
-          <div>
-            <h1>Stock Opname 2027</h1>
-            <small>Glassy Inventory Workspace</small>
-          </div>
-        </div>
-
-        <div class="nav-pills">
-          <button class="btn ghost active" data-tab="dash" type="button">Dashboard</button>
-          <button class="btn ghost" data-tab="master" type="button">Master Barang</button>
-          <button class="btn ghost" data-tab="mutasi" type="button">Mutasi Harian</button>
-          <button class="btn ghost" data-tab="rekap" type="button">Rekap Bulanan</button>
-        </div>
-
-        <button class="btn" id="btn-reload" type="button">Muat Ulang</button>
-      </div>
-
-      <div id="status" class="status">Menyiapkan koneksi...</div>
-
-      <section id="tab-dash">
-        <div class="hero">
-          <div class="card">
-            <h2 class="hero-title">Ringkasan Gudang Real-Time</h2>
-            <p class="hero-sub">Sinkronisasi Master Barang, Mutasi Harian, dan Rekap Bulanan dari Google Sheets.</p>
-            <div class="hero-actions">
-              <button class="btn sm" type="button" onclick="switchTab('mutasi')">+ Input Mutasi</button>
-              <button class="btn ghost sm" type="button" onclick="switchTab('master')">Kelola Master</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="hero-metric-label">Total Stok Terkini</div>
-            <div class="hero-metric-val" id="k-stok-hero">0</div>
-            <div class="hero-metric-note">Akumulasi unit aktif di katalog</div>
-          </div>
-        </div>
-
-        <div class="kpis">
-          <div class="card">
-            <div class="kpi-top"><span>Total Barang</span><span class="kpi-badge">MASTER</span></div>
-            <div class="val" id="k-barang">0</div>
-          </div>
-          <div class="card">
-            <div class="kpi-top"><span>Total Stok</span><span class="kpi-badge">UNIT</span></div>
-            <div class="val" id="k-stok">0</div>
-          </div>
-          <div class="card">
-            <div class="kpi-top"><span>Perlu Restock</span><span class="kpi-badge">ALERT</span></div>
-            <div class="val" id="k-restock">0</div>
-          </div>
-          <div class="card">
-            <div class="kpi-top"><span>Log Mutasi</span><span class="kpi-badge">HARIAN</span></div>
-            <div class="val" id="k-log">0</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="section-title">Distribusi Stok per Kategori</div>
-          <div id="k-kategori" class="cat-grid">
-            <div class="cat-item">Belum ada data</div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-master" class="hide">
-        <form id="form-master" class="card grid">
-          <div class="section-title" style="grid-column:1/-1;margin-bottom:0;">Tambah Barang Baru</div>
-          <label>Kode Barang *<input name="kodeBarang" required placeholder="cth. BGN-010" /></label>
-          <label>Nama Barang *<input name="namaBarang" required placeholder="Nama barang" /></label>
-          <label>Spesifikasi<input name="spesifikasi" value="-" /></label>
-          <label>Kategori<input name="kategori" value="Lainnya" /></label>
-          <label>Satuan<input name="satuan" value="Pcs" /></label>
-          <label>Harga Satuan<input name="hargaSatuan" type="number" min="0" value="0" /></label>
-          <label>Lokasi<input name="lokasi" placeholder="GDG-RPT" /></label>
-          <label>Stok Minimal<input name="stokMinimal" type="number" min="0" value="0" /></label>
-          <div style="grid-column:1/-1;"><button class="btn" type="submit">Simpan Master</button></div>
-        </form>
-
-        <div id="edit-master-box" class="card edit-box hide">
-          <form id="form-edit-master" class="grid" style="margin-bottom:0;">
-            <div class="section-title" style="grid-column:1/-1;margin-bottom:0;">Edit Barang Master</div>
-            <label>Kode Barang (Terkunci)<input name="kodeBarang" readonly required /></label>
-            <label>Nama Barang *<input name="namaBarang" required /></label>
-            <label>Spesifikasi<input name="spesifikasi" /></label>
-            <label>Kategori<input name="kategori" /></label>
-            <label>Satuan<input name="satuan" /></label>
-            <label>Harga Satuan<input name="hargaSatuan" type="number" min="0" /></label>
-            <label>Lokasi<input name="lokasi" /></label>
-            <label>Stok Minimal<input name="stokMinimal" type="number" min="0" /></label>
-            <div style="grid-column:1/-1;display:flex;gap:8px;">
-              <button class="btn" type="submit">Simpan Perubahan</button>
-              <button class="btn ghost" id="btn-cancel-edit" type="button">Batal</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th><th>Kode</th><th>Nama</th><th>Spesifikasi</th>
-                <th>Kategori</th><th>Satuan</th><th>Lokasi</th><th>Sisa Stok</th><th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tb-master"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab-mutasi" class="hide">
-        <form id="form-mutasi" class="card grid">
-          <div class="section-title" style="grid-column:1/-1;margin-bottom:0;">Input Mutasi Harian</div>
-          <label>Kode Barang *<select id="m-kode" name="kodeBarang" required></select></label>
-          <label>Tanggal *<input id="m-tgl" name="tanggalOpname" type="date" required /></label>
-          <label>Saldo Awal<input id="m-awal" name="saldoAwal" type="number" min="0" value="0" /></label>
-          <label>Masuk<input name="masuk" type="number" min="0" value="0" /></label>
-          <label>Keluar<input name="keluar" type="number" min="0" value="0" /></label>
-          <label>Stok Fisik *<input name="stokFisik" type="number" min="0" required value="0" /></label>
-          <label>Kondisi
-            <select name="kondisi">
-              <option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option>
-              <option>Kadaluarsa</option><option>Hilang</option>
-            </select>
-          </label>
-          <label>Status
-            <select name="statusPemeriksaan">
-              <option>Sesuai</option><option>Sudah Diperiksa</option><option>Belum Diperiksa</option>
-              <option>Perlu Verifikasi</option><option>Selisih</option>
-            </select>
-          </label>
-          <label>Petugas *<input name="petugas" required /></label>
-          <label>Keterangan<input name="keterangan" /></label>
-          <label>Link Foto<input name="linkFoto" /></label>
-          <div style="grid-column:1/-1;"><button class="btn" type="submit">Kirim Mutasi</button></div>
-        </form>
-
-        <div class="card scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>No</th><th>Tanggal</th><th>Kode</th><th>Nama</th>
-                <th>Awal</th><th>Masuk</th><th>Keluar</th><th>Fisik</th><th>Petugas</th>
-              </tr>
-            </thead>
-            <tbody id="tb-mutasi"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab-rekap" class="hide">
-        <div class="card scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Kode</th><th>Nama</th><th>Masuk</th><th>Keluar</th>
-                <th>Sistem</th><th>Fisik</th><th>Selisih</th>
-              </tr>
-            </thead>
-            <tbody id="tb-rekap"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  </div>
-
   <script>
-    const APPS_SCRIPT_URL = 'GANTI_DENGAN_URL_EXEC_BARU';
+    // WAJIB: ganti dengan URL /exec aktif dari Apps Script (Deploy -> Manage deployments)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjAKbZOL7QGFfd4ztDAQakmJc1xXpQ9NAAFj4MRMa91atp20oX0DIYWQHeb1krwDne/exec';
+
     const statusEl = document.getElementById('status');
     let state = { masterBarang: [], mutasiHarian: [], rekapBulanan: [], kpi: {} };
 
     function esc(v) {
       return String(v ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function setStatus(msg, err = false) {
@@ -389,8 +19,16 @@
       statusEl.className = err ? 'status err' : 'status';
     }
 
+    function isUrlValid() {
+      return APPS_SCRIPT_URL &&
+        APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/') &&
+        APPS_SCRIPT_URL.includes('/exec');
+    }
+
     function switchTab(tab) {
-      document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+      document.querySelectorAll('[data-tab]').forEach(x => {
+        x.classList.toggle('active', x.dataset.tab === tab);
+      });
       ['dash', 'master', 'mutasi', 'rekap'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hide', t !== tab);
       });
@@ -400,16 +38,19 @@
       return new Promise((resolve, reject) => {
         const cb = '__cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
         const s = document.createElement('script');
-        const t = setTimeout(() => { cleanup(); reject(new Error('Timeout GET')); }, 15000);
+        const t = setTimeout(() => { cleanup(); reject(new Error('Timeout GET (cek koneksi / akses Anyone di Apps Script)')); }, 15000);
         function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
         window[cb] = (d) => { cleanup(); resolve(d); };
-        s.onerror = () => { cleanup(); reject(new Error('Gagal JSONP')); };
+        s.onerror = () => { cleanup(); reject(new Error('Gagal JSONP (cek URL /exec & izin Anyone)')); };
         s.src = `${url}${url.includes('?') ? '&' : '?'}action=all&callback=${cb}&_t=${Date.now()}`;
         document.body.appendChild(s);
       });
     }
 
     async function postJson(payload) {
+      if (!isUrlValid()) {
+        throw new Error('APPS_SCRIPT_URL belum diisi URL /exec yang valid.');
+      }
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -442,6 +83,12 @@
       }).join('');
     }
 
+    function syncSaldoAwalFromSelect() {
+      const sel = document.getElementById('m-kode');
+      const item = (state.masterBarang || []).find(x => x.kodeBarang === sel.value);
+      if (item) document.getElementById('m-awal').value = Number(item.sisaStok || 0);
+    }
+
     function render() {
       const m = state.masterBarang || [];
       const h = state.mutasiHarian || [];
@@ -457,26 +104,41 @@
 
       document.getElementById('tb-master').innerHTML = m.map((x, i) => `
         <tr>
-          <td>${i + 1}</td><td>${esc(x.kodeBarang)}</td><td>${esc(x.namaBarang)}</td>
-          <td>${esc(x.spesifikasi)}</td><td>${esc(x.kategori)}</td><td>${esc(x.satuan)}</td>
-          <td>${esc(x.lokasi)}</td><td>${esc(x.sisaStok)}</td>
+          <td>${i + 1}</td>
+          <td>${esc(x.kodeBarang)}</td>
+          <td>${esc(x.namaBarang)}</td>
+          <td>${esc(x.spesifikasi)}</td>
+          <td>${esc(x.kategori)}</td>
+          <td>${esc(x.satuan)}</td>
+          <td>${esc(x.lokasi)}</td>
+          <td>${esc(x.sisaStok)}</td>
           <td><button class="btn ghost sm" type="button" onclick="startEditMaster('${esc(x.kodeBarang)}')">Edit</button></td>
         </tr>
       `).join('');
 
       document.getElementById('tb-mutasi').innerHTML = h.map((x, i) => `
         <tr>
-          <td>${i + 1}</td><td>${esc(String(x.tanggalOpname || '').slice(0, 10))}</td>
-          <td>${esc(x.kodeBarang)}</td><td>${esc(x.namaBarang)}</td><td>${esc(x.saldoAwal)}</td>
-          <td>${esc(x.masuk)}</td><td>${esc(x.keluar)}</td><td>${esc(x.stokFisik)}</td><td>${esc(x.petugas)}</td>
+          <td>${i + 1}</td>
+          <td>${esc(String(x.tanggalOpname || '').slice(0, 10))}</td>
+          <td>${esc(x.kodeBarang)}</td>
+          <td>${esc(x.namaBarang)}</td>
+          <td>${esc(x.saldoAwal)}</td>
+          <td>${esc(x.masuk)}</td>
+          <td>${esc(x.keluar)}</td>
+          <td>${esc(x.stokFisik)}</td>
+          <td>${esc(x.petugas)}</td>
         </tr>
       `).join('');
 
       document.getElementById('tb-rekap').innerHTML = r.map(x => `
         <tr>
-          <td>${esc(x.kodeBarang)}</td><td>${esc(x.namaBarang)}</td><td>${esc(x.totalMasuk)}</td>
-          <td>${esc(x.totalKeluar)}</td><td>${esc(x.stokSistemTerakhir)}</td>
-          <td>${esc(x.stokFisikTerakhir)}</td><td>${esc(x.totalSelisihQty)}</td>
+          <td>${esc(x.kodeBarang)}</td>
+          <td>${esc(x.namaBarang)}</td>
+          <td>${esc(x.totalMasuk)}</td>
+          <td>${esc(x.totalKeluar)}</td>
+          <td>${esc(x.stokSistemTerakhir)}</td>
+          <td>${esc(x.stokFisikTerakhir)}</td>
+          <td>${esc(x.totalSelisihQty)}</td>
         </tr>
       `).join('');
 
@@ -484,8 +146,7 @@
       const prev = sel.value;
       sel.innerHTML = m.map(x => `<option value="${esc(x.kodeBarang)}">${esc(x.kodeBarang)} — ${esc(x.namaBarang)}</option>`).join('');
       if (prev && m.some(x => x.kodeBarang === prev)) sel.value = prev;
-      const item = m.find(x => x.kodeBarang === sel.value);
-      if (item) document.getElementById('m-awal').value = Number(item.sisaStok || 0);
+      syncSaldoAwalFromSelect();
     }
 
     function startEditMaster(kode) {
@@ -526,6 +187,10 @@
     });
 
     async function loadData() {
+      if (!isUrlValid()) {
+        setStatus('APPS_SCRIPT_URL belum diisi! Ganti GANTI_DENGAN_URL_EXEC_BARU dengan URL /exec Apps Script.', true);
+        return;
+      }
       setStatus('Memuat data LIVE...');
       try {
         const d = await jsonp(APPS_SCRIPT_URL);
@@ -538,10 +203,7 @@
       }
     }
 
-    document.getElementById('m-kode').addEventListener('change', () => {
-      const item = (state.masterBarang || []).find(x => x.kodeBarang === document.getElementById('m-kode').value);
-      if (item) document.getElementById('m-awal').value = Number(item.sisaStok || 0);
-    });
+    document.getElementById('m-kode').addEventListener('change', syncSaldoAwalFromSelect);
 
     document.getElementById('form-master').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -573,6 +235,7 @@
         e.target.reset();
         document.getElementById('m-tgl').value = new Date().toISOString().slice(0, 10);
         await loadData();
+        syncSaldoAwalFromSelect();
         setStatus(`Mutasi tersimpan di baris ${r.appendedRow} (No. ${r.no})`);
       } catch (err) {
         setStatus(`Gagal kirim mutasi: ${err.message}`, true);
@@ -586,5 +249,3 @@
       loadData();
     });
   </script>
-</body>
-</html>
